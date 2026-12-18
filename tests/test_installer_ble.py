@@ -4,12 +4,15 @@ import pytest
 
 from installer import (
     XIAOMI_COMPANY_ID,
+    GattInspectionResult,
     InstallerMode,
     TransferBlockedError,
     classify_ble_device,
+    decode_standard_characteristic,
     ensure_transfer_allowed,
     get_installer_status,
     get_pairing_readiness,
+    is_bleak_available,
 )
 
 
@@ -49,3 +52,20 @@ def test_pairing_and_transfer_blocked_in_research_mode() -> None:
 
     with pytest.raises(TransferBlockedError, match="Research Mode"):
         ensure_transfer_allowed("test.bin")
+
+
+def test_decode_standard_gatt_characteristics() -> None:
+    assert decode_standard_characteristic(
+        "00002A24-0000-1000-8000-00805F9B34FB", b"M2352W1\x00"
+    ) == ("model_number", "M2352W1")
+    assert decode_standard_characteristic(
+        "00002a26-0000-1000-8000-00805f9b34fb", b"1.2.34"
+    ) == ("firmware_revision", "1.2.34")
+    assert decode_standard_characteristic(
+        "00002a19-0000-1000-8000-00805f9b34fb", bytes([87])
+    ) == ("battery_level", "87%")
+    assert decode_standard_characteristic("0000ffff-0000-1000-8000-00805f9b34fb", b"x") is None
+
+    res = GattInspectionResult(address="AA:BB:CC:DD:EE:FF", connected=True)
+    assert res.connected is True
+    assert isinstance(is_bleak_available(), bool)

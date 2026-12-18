@@ -12,6 +12,16 @@ XIAOMI_COMPANY_ID = 0x038F
 XIAOMI_CANDIDATE_SERVICE_PREFIXES = ("0000fee0", "0000fee1", "0000fd70")
 XIAOMI_NAME_HINTS = ("redmi watch", "xiaomi", "mi watch", "watch 5")
 
+# Standard Bluetooth SIG Read-only Device Info & Battery Characteristics
+STANDARD_READ_CHARACTERISTICS: dict[str, str] = {
+    "00002a29-0000-1000-8000-00805f9b34fb": "manufacturer_name",
+    "00002a24-0000-1000-8000-00805f9b34fb": "model_number",
+    "00002a26-0000-1000-8000-00805f9b34fb": "firmware_revision",
+    "00002a27-0000-1000-8000-00805f9b34fb": "hardware_revision",
+    "00002a28-0000-1000-8000-00805f9b34fb": "software_revision",
+    "00002a19-0000-1000-8000-00805f9b34fb": "battery_level",
+}
+
 
 class InstallerMode(str, Enum):
     """Supported execution modes for the device installer module."""
@@ -40,6 +50,34 @@ class DiscoveredWatchDevice:
     is_xiaomi_candidate: bool = False
     match_reason: str = ""
     service_uuids: list[str] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class GattCharacteristicInfo:
+    """Single GATT characteristic metadata (read-only)."""
+
+    uuid: str
+    properties: list[str] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class GattServiceInfo:
+    """Single GATT service with its characteristics."""
+
+    uuid: str
+    description: str
+    characteristics: list[GattCharacteristicInfo] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class GattInspectionResult:
+    """Result of connecting to a BLE watch and reading standard/GATT metadata."""
+
+    address: str
+    connected: bool
+    device_info: dict[str, str] = field(default_factory=dict)
+    services: list[GattServiceInfo] = field(default_factory=list)
+    notes: list[str] = field(default_factory=list)
 
 
 def get_installer_status() -> InstallerStatus:
@@ -124,3 +162,83 @@ async def scan_ble_devices(timeout_sec: float = 5.0) -> list[DiscoveredWatchDevi
 def scan_ble_devices_sync(timeout_sec: float = 5.0) -> list[DiscoveredWatchDevice]:
     """Synchronous wrapper around `scan_ble_devices` for CLI/desktop dialogs."""
     return asyncio.run(scan_ble_devices(timeout_sec=timeout_sec))
+
+
+def decode_standard_characteristic(uuid: str, raw: bytes) -> tuple[str, str] | None:
+    """Decode a standard Bluetooth SIG read-only characteristic payload."""
+    key = STANDARD_READ_CHARACTERISTICS.get(uuid.lower())
+    if key is None:
+        return None
+    if key == "battery_level" and raw:
+        return key, f"{raw[0]}%"
+    text = raw.split(b"\x00", 1)[0].decode("utf-8", errors="replace").strip()
+    return (key, text) if text else None
+
+
+async def inspect_ble_device_gatt(
+    address: str,
+    *,
+    timeout_sec: float = 10.0,
+) -> GattInspectionResult:
+    """Connect to a BLE device read-only, enumerate GATT services, and read Device Info.
+
+    Never writes to any characteristic and never sends proprietary commands.
+    """
+    if not is_bleak_available():
+        raise RuntimeError(
+            "Optional package 'bleak' is not installed. "
+            "Install it with: pip install -e \".[ble]\""
+        )
+
+    from bleak import BleakClient
+
+    device_info: dict[str, str] = {}
+    services_out: list[GattServiceInfo] = []
+    notes: list[str] = []
+
+    async with BleakClient(address, timeout=max(2.0, float(timeout_sec))) as client:
+        connected = bool(client.is_connected)
+        for service in client.services:
+            chars_out: list[GattCharacteristicInfo] = []
+            for char in service.characteristics:
+                props = list(getattr(char, "properties", []) or [])
+                uuid_str = str(char.uuid).lower()
+                chars_out.append(GattCharacteristicInfo(uuid=uuid_str, properties=props))
+
+                if uuid_str in STANDARD_READ_CHARACTERISTICS and "read" in props:
+                    try:
+                        raw = await client.read_gatt_char(char.uuid)
+                        decoded = decode_standard_characteristic(uuid_str, bytes(raw))
+                        if decoded is not None:
+                            device_info[decoded[0]] = decoded[1]
+                    except Exception as exc:  # noqa: BLE001
+                        notes.append(f"Could not read {uuid_str}: {exc}")
+
+            services_out.append(
+                GattServiceInfo(
+                    uuid=str(service.uuid).lower(),
+                    description=str(getattr(service, "description", "") or ""),
+                    characteristics=chars_out,
+                )
+            )
+
+    notes.append(
+        "Read-only GATT inspection complete. No write commands were sent; "
+        "watch face transfer remains locked in Research Mode."
+    )
+    return GattInspectionResult(
+        address=address,
+        connected=connected,
+        device_info=device_info,
+        services=services_out,
+        notes=notes,
+    )
+
+
+def inspect_ble_device_gatt_sync(
+    address: str,
+    *,
+    timeout_sec: float = 10.0,
+) -> GattInspectionResult:
+    """Synchronous wrapper around `inspect_ble_device_gatt`."""
+    return asyncio.run(inspect_ble_device_gatt(address, timeout_sec=timeout_sec))

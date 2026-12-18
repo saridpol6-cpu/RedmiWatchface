@@ -20,6 +20,8 @@ from PySide6.QtWidgets import (
     QGroupBox,
     QHBoxLayout,
     QLabel,
+    QListWidget,
+    QListWidgetItem,
     QMainWindow,
     QMessageBox,
     QPlainTextEdit,
@@ -50,6 +52,7 @@ from designer.tools import AlignMode, DistributeAxis, align_layers, distribute_l
 from device.redmi_watch_5_lite import get_default_device_profile
 from installer.bluetooth import (
     get_installer_status,
+    inspect_ble_device_gatt_sync,
     is_bleak_available,
     scan_ble_devices_sync,
 )
@@ -359,7 +362,7 @@ class MainWindow(QMainWindow):
         )
         self._add_action(
             install_menu,
-            "ค้นหาอุปกรณ์ BLE (Research Mode — Read-only)…",
+            "เชื่อมต่อ / ตรวจสอบนาฬิกา BLE (Research Mode — Read-only)…",
             self.action_scan_ble,
         )
 
@@ -869,37 +872,93 @@ class MainWindow(QMainWindow):
         if not is_bleak_available():
             QMessageBox.information(
                 self,
-                "ค้นหาอุปกรณ์ BLE (Research Mode)",
+                "เชื่อมต่ออุปกรณ์ BLE (Research Mode)",
                 "ยังไม่ได้ติดตั้งไลบรารีเสริม 'bleak'\n\n"
-                "หากต้องการเปิดใช้งานตัวสแกน BLE แบบ Read-only บน Windows ให้รันคำสั่ง:\n"
+                "หากต้องการเปิดใช้งานตัวสแกน/เชื่อมต่อ BLE แบบ Read-only บน Windows ให้รัน:\n"
                 "  .\\.venv\\Scripts\\python.exe -m pip install -e \".[ble]\"",
             )
             return
-        try:
-            devices = scan_ble_devices_sync(timeout_sec=4.0)
-        except Exception as exc:  # noqa: BLE001
-            QMessageBox.warning(self, "สแกน BLE ไม่สำเร็จ", str(exc))
-            return
-
-        lines = [
-            f"{'[Xiaomi Candidate] ' if d.is_xiaomi_candidate else ''}"
-            f"{d.name} | {d.address} | RSSI={d.rssi} | {d.match_reason or '-'}"
-            for d in devices
-        ]
-        text = "\n".join(lines) if lines else "ไม่พบอุปกรณ์ BLE ในบริเวณใกล้เคียง"
 
         dlg = QDialog(self)
-        dlg.setWindowTitle("ผลการสแกน BLE (Read-only Research Mode)")
-        dlg.resize(640, 420)
+        dlg.setWindowTitle("เชื่อมต่อและตรวจสอบนาฬิกา BLE (Read-only Research Mode)")
+        dlg.resize(720, 520)
         layout = QVBoxLayout(dlg)
-        viewer = QPlainTextEdit()
-        viewer.setReadOnly(True)
-        viewer.setPlainText(text)
+
+        top_bar = QHBoxLayout()
+        btn_scan = QPushButton("สแกนหาอุปกรณ์ BLE")
+        btn_connect = QPushButton("เชื่อมต่อและอ่านข้อมูล (Read-only GATT)")
+        btn_connect.setEnabled(False)
+        top_bar.addWidget(btn_scan)
+        top_bar.addWidget(btn_connect)
+        top_bar.addStretch(1)
+        layout.addLayout(top_bar)
+
+        device_list = QListWidget()
+        output = QPlainTextEdit()
+        output.setReadOnly(True)
+        output.setPlainText(
+            "กด 'สแกนหาอุปกรณ์ BLE' เพื่อค้นหา Redmi Watch 5 Lite รอบตัวเครื่อง\n"
+            "(โหมดนี้เชื่อมต่อแบบ Read-only เพื่ออ่านรุ่น/Firmware และ GATT Services เท่านั้น)"
+        )
+        layout.addWidget(device_list, 1)
+        layout.addWidget(output, 2)
+
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
         buttons.rejected.connect(dlg.reject)
         buttons.accepted.connect(dlg.accept)
-        layout.addWidget(viewer)
         layout.addWidget(buttons)
+
+        def _do_scan() -> None:
+            device_list.clear()
+            btn_connect.setEnabled(False)
+            output.setPlainText("กำลังสแกนอุปกรณ์ BLE (4 วินาที)…")
+            dlg.repaint()
+            try:
+                devices = scan_ble_devices_sync(timeout_sec=4.0)
+            except Exception as exc:  # noqa: BLE001
+                output.setPlainText(f"สแกน BLE ไม่สำเร็จ: {exc}")
+                return
+            if not devices:
+                output.setPlainText(
+                    "ไม่พบอุปกรณ์ BLE ในบริเวณใกล้เคียง "
+                    "(ตรวจสอบว่าเปิด Bluetooth บน PC และนาฬิกาอยู่ใกล้)"
+                )
+                return
+            for dev in devices:
+                tag = "[Xiaomi Candidate] " if dev.is_xiaomi_candidate else ""
+                item = QListWidgetItem(
+                    f"{tag}{dev.name} | {dev.address} | RSSI={dev.rssi} | {dev.match_reason or '-'}"
+                )
+                item.setData(Qt.ItemDataRole.UserRole, dev.address)
+                device_list.addItem(item)
+            output.setPlainText(f"พบ {len(devices)} อุปกรณ์ — เลือกนาฬิกาแล้วกด 'เชื่อมต่อและอ่านข้อมูล'")
+
+        def _do_connect() -> None:
+            item = device_list.currentItem()
+            if item is None:
+                return
+            addr = str(item.data(Qt.ItemDataRole.UserRole))
+            output.setPlainText(f"กำลังเชื่อมต่อ {addr} แบบ Read-only…")
+            dlg.repaint()
+            try:
+                res = inspect_ble_device_gatt_sync(addr, timeout_sec=10.0)
+            except Exception as exc:  # noqa: BLE001
+                output.setPlainText(f"เชื่อมต่อ {addr} ไม่สำเร็จ: {exc}")
+                return
+            if res.device_info.get("model_number") or res.device_info.get("firmware_revision"):
+                model = res.device_info.get("model_number", "-")
+                fw = res.device_info.get("firmware_revision", "-")
+                self.lbl_device_badge.setText(
+                    f"{self.device_profile.name} · Model={model} · FW={fw} · "
+                    "BLE Connected (Read-only)"
+                )
+            output.setPlainText(json.dumps(asdict(res), indent=2, ensure_ascii=False))
+
+        device_list.currentItemChanged.connect(
+            lambda curr, _prev: btn_connect.setEnabled(curr is not None)
+        )
+        btn_scan.clicked.connect(_do_scan)
+        btn_connect.clicked.connect(_do_connect)
         dlg.exec()
 
     # ------------------------------------------------------------------ timers & lifecycle
