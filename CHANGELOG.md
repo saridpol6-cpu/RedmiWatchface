@@ -5,9 +5,18 @@
 ---
 
 ## ยังไม่ออกเวอร์ชัน (Unreleased)
-วันที่ปรับปรุง: 2026-12-18 11:44 (Asia/Bangkok, UTC+7)
+วันที่ปรับปรุง: 2026-12-18 13:39 (Asia/Bangkok, UTC+7)
 
 ### เพิ่มใหม่ (Added)
+- เพิ่มไฟล์ `run_studio.bat` ที่ root ของโครงการสำหรับเปิดโปรแกรมบน Windows ด้วยการดับเบิลคลิก หรือลากไฟล์ `.rwfs` มาวางบนไฟล์ `.bat` (รองรับอาร์กิวเมนต์ `--blank` และพาธไฟล์โปรเจกต์)
+
+### การทดสอบ (Testing — 2026-12-18 13:39 Asia/Bangkok, UTC+7)
+- ทดสอบ `cmd /c "run_studio.bat --help"` ผ่าน
+- รัน `ruff check .` ผ่าน 0 errors และ `pytest` ผ่าน 27/27 tests
+
+---
+
+### เพิ่มใหม่ (2026-12-18 11:44 Asia/Bangkok, UTC+7)
 - สร้างคู่มือการใช้งานฉบับสมบูรณ์ภาษาไทย [docs/USER_GUIDE.md](docs/USER_GUIDE.md)
 - เพิ่มเทมเพลตหน้าปัดเข็มสไตล์สปอร์ต [templates/analog_sport_410x502.rwfs](templates/analog_sport_410x502.rwfs) พร้อมชุดทดสอบ schema/validation
 - เพิ่มรายละเอียด Data-Bound Widget Descriptors (`0x07` Table) ที่ถอดรหัสได้จาก `CleanFace.face` ลงใน `docs/BINARY_FORMAT_SPEC.md`

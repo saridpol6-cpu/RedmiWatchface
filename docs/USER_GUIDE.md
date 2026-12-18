@@ -1,6 +1,6 @@
 # คู่มือการใช้งาน (USER GUIDE) — REDMI WATCH FACE STUDIO
 
-ปรับปรุงล่าสุด: 2026-12-18 11:48 (Asia/Bangkok, UTC+7)
+ปรับปรุงล่าสุด: 2026-12-18 13:39 (Asia/Bangkok, UTC+7)
 
 คู่มือฉบับนี้อธิบายการใช้งาน **REDMI WATCH FACE STUDIO** บน Windows สำหรับออกแบบ แก้ไข จำลอง และตรวจสอบโปรเจกต์หน้าปัดสำหรับ **Xiaomi Redmi Watch 5 Lite** (410 × 502 พิกเซล)
 
@@ -8,17 +8,19 @@
 
 ## 1. การเปิดใช้งานโปรแกรม
 
-เปิด PowerShell ในโฟลเดอร์โครงการ แล้วเลือกเปิดตามรูปแบบที่ต้องการ:
+**วิธีที่ 1 (ง่ายที่สุด):** ดับเบิลคลิกไฟล์ `run_studio.bat` ในโฟลเดอร์หลักของโครงการ (สามารถลากไฟล์ `.rwfs` มาวางบน `run_studio.bat` เพื่อเปิดไฟล์นั้นได้ทันที)
+
+**วิธีที่ 2 (ผ่าน PowerShell):** เปิด PowerShell ในโฟลเดอร์โครงการ แล้วเลือกเปิดตามรูปแบบที่ต้องการ:
 
 ```powershell
 # เปิดด้วยเทมเพลตเริ่มต้น (Starter Digital 410x502)
-.\.venv\Scripts\python.exe -m app.main
+.\run_studio.bat
 
 # เปิดหน้าปัดแบบเข็ม (Analog Sport 410x502)
-.\.venv\Scripts\python.exe -m app.main templates\analog_sport_410x502.rwfs
+.\run_studio.bat templates\analog_sport_410x502.rwfs
 
 # เปิดหน้าปัดว่างขนาด 410x502
-.\.venv\Scripts\python.exe -m app.main --blank
+.\run_studio.bat --blank
 ```
 
 ---

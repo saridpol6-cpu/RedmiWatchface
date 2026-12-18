@@ -1,6 +1,6 @@
 # REDMI WATCH FACE STUDIO
 
-ปรับปรุงล่าสุด: 2026-12-18 11:44 (Asia/Bangkok, UTC+7)
+ปรับปรุงล่าสุด: 2026-12-18 13:39 (Asia/Bangkok, UTC+7)
 
 โปรแกรม Windows Desktop แบบอิสระสำหรับออกแบบ แก้ไข จำลอง ตรวจสอบ สร้างไฟล์ Native Watch Face และวิจัยระบบติดตั้งหน้าปัดสำหรับ **Xiaomi Redmi Watch 5 Lite** โดยพัฒนาสถาปัตยกรรม Editor, Project Format (`.rwfs`), Preview Engine, Native Compiler และ Installer Research ภายในโครงการเอง ไม่พึ่งพา Mi Create หรือ EasyFace เป็น dependency หลัก
 
@@ -64,7 +64,10 @@ pip install -e ".[ui,dev]"
 ```
 
 ### การเปิดโปรแกรม Desktop Editor
+ดับเบิลคลิกไฟล์ `run_studio.bat` ที่โฟลเดอร์หลัก (หรือลากไฟล์ `.rwfs` ไปวางบน `run_studio.bat`) หรือรันผ่าน PowerShell:
 ```powershell
+.\run_studio.bat
+# หรือเรียกผ่าน Python โดยตรง
 .\.venv\Scripts\python.exe -m app.main
 ```
 

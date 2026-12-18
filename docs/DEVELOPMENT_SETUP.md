@@ -1,6 +1,6 @@
 # คู่มือการเตรียมเครื่องสำหรับพัฒนา (DEVELOPMENT SETUP)
 
-ปรับปรุงล่าสุด: 2026-12-18 09:28 (Asia/Bangkok, UTC+7)
+ปรับปรุงล่าสุด: 2026-12-18 13:39 (Asia/Bangkok, UTC+7)
 
 คู่มือนี้อธิบายการเตรียมเครื่อง Windows 10/11 ตั้งแต่เริ่มต้นจนสามารถ Clone, ติดตั้ง Dependencies, เปิดใช้งานโปรแกรม **REDMI WATCH FACE STUDIO** และรันชุดทดสอบได้ทันที
 
@@ -65,7 +65,11 @@ Copy-Item .env.example .env
 
 ## 5. การรันโปรแกรม Desktop Editor (Phase 2 MVP)
 
+ดับเบิลคลิก `run_studio.bat` หรือรันผ่าน PowerShell:
+
 ```powershell
+.\run_studio.bat
+# หรือเรียกผ่าน Python โดยตรง
 .\.venv\Scripts\python.exe -m app.main
 ```
 
