@@ -1,0 +1,107 @@
+"""Structural integrity checks for parsed watch face binary reports."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+from compiler.parser import (
+    RESEARCH_HEADER_SIZE,
+    RESOURCE_ENTRY_SIZE,
+    BinaryInspectionReport,
+)
+
+
+@dataclass(frozen=True)
+class BinaryVerificationResult:
+    """Outcome of verifying a parsed binary container."""
+
+    structural_valid: bool
+    flash_ready: bool
+    errors: list[str] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
+
+
+def verify_binary_report(
+    report: BinaryInspectionReport,
+    *,
+    expected_width: int = 410,
+    expected_height: int = 502,
+    max_flash_bytes: int | None = None,
+) -> BinaryVerificationResult:
+    """Verify checksums, resource pointer bounds, overlaps, and geometry."""
+    errors: list[str] = []
+    warnings: list[str] = list(report.warnings)
+
+    if report.file_size == 0:
+        errors.append("Binary file is empty.")
+
+    if max_flash_bytes is not None and report.file_size > max_flash_bytes:
+        errors.append(
+            f"Binary size {report.file_size} bytes exceeds max_flash_bytes={max_flash_bytes}."
+        )
+
+    if report.detected_format == "rwfs_research_fixture":
+        header = report.research_header
+        if header is None:
+            errors.append("Missing parsed RWFS research header.")
+        else:
+            if header.screen_width != expected_width or header.screen_height != expected_height:
+                errors.append(
+                    f"Header resolution {header.screen_width}x{header.screen_height} does not "
+                    f"match expected {expected_width}x{expected_height}."
+                )
+            if (
+                report.payload_adler32_computed is not None
+                and report.payload_adler32_computed != header.payload_adler32
+            ):
+                errors.append(
+                    f"Payload Adler-32 mismatch: header=0x{header.payload_adler32:08X}, "
+                    f"computed=0x{report.payload_adler32_computed:08X}."
+                )
+            if len(report.resources) != header.resource_count:
+                errors.append(
+                    f"Parsed resource count ({len(report.resources)}) != header "
+                    f"resource_count ({header.resource_count})."
+                )
+
+            table_end = RESEARCH_HEADER_SIZE + header.resource_count * RESOURCE_ENTRY_SIZE
+            seen_ids: set[int] = set()
+            ranges: list[tuple[int, int, int]] = []
+            for entry in report.resources:
+                if entry.resource_id in seen_ids:
+                    errors.append(f"Duplicate resource_id {entry.resource_id} in resource table.")
+                seen_ids.add(entry.resource_id)
+
+                if entry.offset < table_end:
+                    errors.append(
+                        f"Resource {entry.resource_id} offset {entry.offset} overlaps header/table "
+                        f"(table ends at {table_end})."
+                    )
+                if entry.offset + entry.length > report.file_size:
+                    errors.append(
+                        f"Resource {entry.resource_id} range [{entry.offset}, "
+                        f"{entry.offset + entry.length}) exceeds file size {report.file_size}."
+                    )
+                ranges.append((entry.offset, entry.offset + entry.length, entry.resource_id))
+
+            ranges.sort(key=lambda item: item[0])
+            for prev, curr in zip(ranges, ranges[1:]):
+                if curr[0] < prev[1]:
+                    errors.append(
+                        f"Resource {curr[2]} (offset {curr[0]}) overlaps resource {prev[2]} "
+                        f"(ends at {prev[1]})."
+                    )
+    else:
+        warnings.append(
+            "Native binary structure for Redmi Watch 5 Lite is not yet verified; "
+            "structural validation is limited to raw inspection."
+        )
+
+    structural_valid = len(errors) == 0 and report.detected_format == "rwfs_research_fixture"
+    flash_ready = structural_valid and report.native_verified
+    return BinaryVerificationResult(
+        structural_valid=structural_valid,
+        flash_ready=flash_ready,
+        errors=errors,
+        warnings=warnings,
+    )

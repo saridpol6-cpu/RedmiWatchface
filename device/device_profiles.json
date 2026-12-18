@@ -1,0 +1,31 @@
+{
+  "profiles": [
+    {
+      "id": "redmi_watch_5_lite",
+      "name": "Xiaomi Redmi Watch 5 Lite",
+      "os": "Xiaomi HyperOS (RTOS/NuttX)",
+      "device_type_id": 3652,
+      "device_type_verified": false,
+      "firmware_version": null,
+      "display": {
+        "width": 410,
+        "height": 502,
+        "panel_type": "AMOLED",
+        "resolution_verified": false,
+        "supports_aod": true,
+        "aod_verified": false
+      },
+      "connectivity": {
+        "protocol_family": "xiaomi_protobuf_ble",
+        "protocol_verified": false,
+        "reference_companion_app": "Mi Fitness (Android)"
+      },
+      "constraints": {
+        "max_flash_bytes": null,
+        "safe_area_margin_px": 16,
+        "aod_max_lit_pixel_ratio": 0.15
+      },
+      "notes": "Values marked *_verified=false are public/community baseline expectations and must be verified on a physical Redmi Watch 5 Lite."
+    }
+  ]
+}
