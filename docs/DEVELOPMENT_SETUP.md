@@ -1,8 +1,8 @@
 # คู่มือการเตรียมเครื่องสำหรับพัฒนา (DEVELOPMENT SETUP)
 
-ปรับปรุงล่าสุด: 2026-12-18 08:06 (Asia/Bangkok, UTC+7)
+ปรับปรุงล่าสุด: 2026-12-18 09:28 (Asia/Bangkok, UTC+7)
 
-คู่มือนี้อธิบายการเตรียมเครื่อง Windows 10/11 ตั้งแต่เริ่มต้นจนสามารถ Clone, ติดตั้ง Dependencies และรันชุดทดสอบของ **REDMI WATCH FACE STUDIO** ได้ทันที
+คู่มือนี้อธิบายการเตรียมเครื่อง Windows 10/11 ตั้งแต่เริ่มต้นจนสามารถ Clone, ติดตั้ง Dependencies, เปิดใช้งานโปรแกรม **REDMI WATCH FACE STUDIO** และรันชุดทดสอบได้ทันที
 
 ---
 
@@ -40,10 +40,10 @@ git pull --ff-only
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
-pip install -e ".[dev]"
+pip install -e ".[ui,dev]"
 ```
 
-> **หมายเหตุสำหรับ Phase 2 (Desktop UI):** เมื่อเริ่มใช้งานส่วน PySide6 GUI สามารถติดตั้งเพิ่มเติมด้วย `pip install -e ".[ui,dev]"` หรือ `pip install -r requirements.txt`
+> **หมายเหตุ:** โครงการใช้ `PySide6-Essentials` (QtCore/QtGui/QtWidgets) เพื่อให้ติดตั้งรวดเร็วโดยไม่ต้องดาวน์โหลด QtWebEngine ขนาดใหญ่ หากต้องการรันเฉพาะโมดูล Headless (ไม่ใช้ GUI) สามารถติดตั้งด้วย `pip install -e ".[dev]"` ได้เช่นกัน
 
 ---
 
@@ -55,25 +55,49 @@ pip install -e ".[dev]"
 Copy-Item .env.example .env
 ```
 
-ค่าที่รองรับเบื้องต้น:
+ค่าที่รองรับ:
 - `RWFS_LOG_LEVEL=INFO`
 - `RWFS_INSTALLER_MODE=research`
+- `RWFS_AUTOSAVE_SEC=60` (ระยะเวลา Autosave เป็นวินาที ค่าเริ่มต้น 60 วินาที ไปยัง `%LOCALAPPDATA%\RedmiWatchFaceStudio\autosave`)
 - `RWFS_SAMPLE_DIR=device_dumps` (โฟลเดอร์เก็บไฟล์ `.bin` ส่วนตัวสำหรับวิเคราะห์แบบ read-only ซึ่งถูก ignore ใน `.gitignore`)
 
 ---
 
-## 5. การรันชุดทดสอบและตรวจสอบโค้ด (Tests & Lint)
+## 5. การรันโปรแกรม Desktop Editor (Phase 2 MVP)
+
+```powershell
+.\.venv\Scripts\python.exe -m app.main
+```
+
+ตัวเลือกเพิ่มเติม:
+```powershell
+# เปิดหน้าปัดว่างขนาด 410x502 แทนเทมเพลตเริ่มต้น
+.\.venv\Scripts\python.exe -m app.main --blank
+
+# เปิดไฟล์โปรเจกต์ .rwfs ที่มีอยู่
+.\.venv\Scripts\python.exe -m app.main templates\default_digital_410x502.rwfs
+```
+
+---
+
+## 6. การรันชุดทดสอบและตรวจสอบโค้ด (Tests & Lint)
 
 ```powershell
 .\.venv\Scripts\python.exe -m ruff check .
 .\.venv\Scripts\python.exe -m pytest
 ```
 
+สำหรับการทดสอบ UI แบบไร้หน้าจอ (เหมือนบน GitHub Actions CI):
+```powershell
+$env:QT_QPA_PLATFORM = "offscreen"
+.\.venv\Scripts\python.exe -m pytest
+```
+
 ---
 
-## 6. การใช้งานเครื่องมือ Binary Inspection CLI (Phase 1 Prototype)
+## 7. การใช้งานเครื่องมือ Binary Inspection CLI (Phase 1 Prototype)
 
-สามารถตรวจสอบไฟล์ `.bin` แบบ Read-only ได้โดยไม่แก้ไขไฟล์ต้นฉบับ:
+สามารถตรวจสอบไฟล์ `.bin` แบบ Read-only ได้ทั้งจากเมนู **Compile → ตรวจสอบไฟล์ .bin แบบ Read-only…** ในโปรแกรม หรือผ่าน CLI:
 
 ```powershell
 .\.venv\Scripts\python.exe -m compiler.parser path\to\sample.bin
@@ -81,19 +105,18 @@ Copy-Item .env.example .env
 
 ---
 
-## 7. การรัน Desktop Application และ Build Windows Executable
+## 8. การ Build Windows Executable และการเชื่อมต่ออุปกรณ์จริง
 
-- **Desktop Editor (Phase 2):** ยังอยู่ระหว่างแผนพัฒนา (ดูสถานะล่าสุดใน `docs/DEVELOPMENT_STATUS.md`)
-- **Windows Executable (Phase 5):** จะรองรับการ Build ด้วย PyInstaller เมื่อ Desktop Editor และ Core Modules พร้อมใช้งาน
-- **การทดสอบกับ Redmi Watch 5 Lite:** ปัจจุบันอยู่ในโหมด Research เท่านั้น ห้ามส่งไฟล์ที่ยังไม่ผ่านการยืนยันไปยังนาฬิกาจริง
+- **Windows Executable (Phase 5):** จะรองรับการ Build ด้วย PyInstaller เมื่อการเชื่อมต่อทุกโมดูลเสร็จสมบูรณ์
+- **การทดสอบกับ Redmi Watch 5 Lite:** ปัจจุบันอยู่ในโหมด Research เท่านั้น โปรแกรม Desktop Editor ทำงานได้เต็มรูปแบบโดยไม่ต้องเชื่อมต่อ Bluetooth และห้ามส่งไฟล์ที่ยังไม่ผ่านการยืนยันไปยังนาฬิกาจริง
 
 ---
 
-## 8. ปัญหาที่พบบ่อย (Troubleshooting)
+## 9. ปัญหาที่พบบ่อย (Troubleshooting)
 
 1. **PowerShell ไม่อนุญาตให้รัน `Activate.ps1`:**
    - รันคำสั่ง `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` หรือเรียกใช้งานตรงผ่าน `.\.venv\Scripts\python.exe`
-2. **คำสั่ง `py` ไม่พบในระบบ:**
-   - ใช้คำสั่ง `python` แทน และตรวจสอบว่า Python 3.11+ อยู่ใน `PATH` แล้ว
+2. **ดาวน์โหลด `PySide6-Essentials` ขาดช่วงบนเครือข่ายช้า:**
+   - รัน `.\.venv\Scripts\python.exe -m pip install --no-cache-dir -e ".[ui,dev]"`
 3. **Git Push ไม่สำเร็จ:**
-   - ตรวจสอบสิทธิ์เข้าถึง Repository `saridpol6-cpu/RedmiWatchface` และตรวจสอบว่าทำ `git fetch origin` และ `git pull --ff-only` แล้วก่อน Push
+   - ตรวจสอบสิทธิ์เข้าถึง Repository `saridpol6-cpu/RedmiWatchface` และทำ `git fetch origin` และ `git pull --ff-only` ก่อน Push

@@ -16,7 +16,7 @@ dependencies = [
 
 [project.optional-dependencies]
 ui = [
-    "PySide6>=6.7.0",
+    "PySide6-Essentials>=6.7.0",
 ]
 ble = [
     "bleak>=0.22.0",
@@ -25,6 +25,9 @@ dev = [
     "pytest>=8.2.0",
     "ruff>=0.4.0",
 ]
+
+[project.gui-scripts]
+rwfs-studio = "app.main:main"
 
 [tool.setuptools.packages.find]
 include = [

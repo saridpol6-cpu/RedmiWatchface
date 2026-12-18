@@ -1,11 +1,11 @@
 # REDMI WATCH FACE STUDIO
 
-ปรับปรุงล่าสุด: 2026-12-18 08:08 (Asia/Bangkok, UTC+7)
+ปรับปรุงล่าสุด: 2026-12-18 09:28 (Asia/Bangkok, UTC+7)
 
 โปรแกรม Windows Desktop แบบอิสระสำหรับออกแบบ แก้ไข จำลอง ตรวจสอบ สร้างไฟล์ Native Watch Face และวิจัยระบบติดตั้งหน้าปัดสำหรับ **Xiaomi Redmi Watch 5 Lite** โดยพัฒนาสถาปัตยกรรม Editor, Project Format (`.rwfs`), Preview Engine, Native Compiler และ Installer Research ภายในโครงการเอง ไม่พึ่งพา Mi Create หรือ EasyFace เป็น dependency หลัก
 
 - **Repository หลัก:** https://github.com/saridpol6-cpu/RedmiWatchface
-- **สถานะปัจจุบัน:** **Phase 1 — Device & Binary Research (กำลังดำเนินการ)** — วางโครงสร้างโครงการ, Device Profile, `.rwfs` Schema/Validator, Binary Parser Prototype และชุดทดสอบอัตโนมัติ (11/11 tests ผ่าน) เสร็จแล้ว รอข้อมูล Firmware จริงและไฟล์ `.bin` อ้างอิงจากอุปกรณ์จริง
+- **สถานะปัจจุบัน:** **Phase 2 — Desktop Editor MVP เสร็จสมบูรณ์** (พร้อมใช้งานออกแบบ บันทึก/เปิด `.rwfs`, จำลองหน้าปัด 410 × 502 ทั้ง Active และ AOD, ส่งออก PNG และผ่านชุดทดสอบอัตโนมัติ 22/22 tests) โดยยังรอข้อมูล Firmware และไฟล์ `.bin` อ้างอิงจากอุปกรณ์จริงเพื่อเข้าสู่ Phase 3 Native Compiler
 
 ---
 
@@ -22,17 +22,30 @@
 ## สถานะความสามารถของโครงการ
 
 ### ทำงานได้จริงแล้ว (Implemented & Tested)
-- **Device Profile (`device/`):** โครงสร้างข้อมูล Xiaomi Redmi Watch 5 Lite พร้อมตัวบ่งชี้สถานะการยืนยัน (`*_verified`) ป้องกันการสมมติค่าฮาร์ดแวร์/Firmware
-- **Project Format `.rwfs` (`project/`):** Schema v1.0.0 ด้วย Pydantic v2, Loader, Saver และ Validator (ตรวจขนาด Canvas, Duplicate ID, Layer Clipping, Safe Area, AOD Black Background และ Asset/Font References) พร้อมเทมเพลตเริ่มต้น `templates/default_digital_410x502.rwfs`
-- **Binary Parser Prototype & Verifier (`compiler/`):** เครื่องมือตรวจสอบไฟล์ `.bin` แบบ Read-only (ตรวจจับ Magic Bytes, คำนวณ Adler-32/CRC32/SHA-256, ตรวจหา Embedded PNG และตรวจสอบโครงสร้าง Research Container + Resource Pointer Bounds/Overlap)
-- **Installer Research Guardrails (`installer/`):** โมดูลควบคุมความปลอดภัย ล็อกอยู่ที่ `RESEARCH` mode เพื่อไม่ให้ส่งคำสั่ง BLE ที่ยังไม่ผ่านการพิสูจน์ไปยังนาฬิกาจริง
-- **Automated Tests & CI (`tests/`, `.github/workflows/tests.yml`):** ชุดทดสอบ `pytest` (11 tests) และ `ruff` lint
+- **Desktop Visual Editor (`app/`, `designer/`):**
+  - แอปพลิเคชัน Windows Desktop ด้วย **PySide6-Essentials** สไตล์ Professional Dark UI ทำงานได้สมบูรณ์แม้ไม่เชื่อมต่อ Bluetooth
+  - **Interactive Canvas 410 × 502:** Drag & Drop องค์ประกอบจาก Palette, คลิกเลือก (เดี่ยว/หลายชิ้น), ลากย้าย, ปรับขนาดด้วย Corner Handle, หมุนองศา, เลื่อนด้วยปุ่มลูกศร (1px / Shift+ลูกศร 10px), ซูมเข้า-ออก (Ctrl+Wheel / เมนู), แสดง Grid, Snap to Grid และกรอบ Safe Area
+  - **Align & Distribute Tools:** จัดแนวชิดซ้าย/กลาง/ขวา/บน/กึ่งกลาง/ล่าง/กลางจอ และกระจายระยะห่างแนวนอน/แนวตั้ง
+  - **Layer Manager & Property Inspector:** จัดลำดับชั้น (ขึ้น/ลง), ซ่อน/แสดง, ล็อกเลเยอร์, ทำสำเนา, ลบ และแก้ไขคุณสมบัติทุกฟิลด์แบบเรียลไทม์
+  - **Undo / Redo & Non-Destructive Autosave:** ย้อนกลับ/ทำซ้ำได้สูงสุด 200 ขั้น และบันทึกสำรองอัตโนมัติแยกไฟล์โดยไม่ทับไฟล์ผู้ใช้
+- **Watch Face Components ครบ 11 ประเภท (`components/`):**
+  - Digital Clock, Analog Clock (พร้อมเข็มชั่วโมง/นาที/วินาที), Date, Battery, Steps, Calories, Heart Rate, Progress (Arc / Bar), Text, Shape (Rectangle / Rounded / Ellipse / Line) และ Image (Data Binding แสดงสถานะ `simulated` อย่างชัดเจน)
+- **AOD Designer & Diagnostics (`designer/diagnostics.py`):**
+  - โหมดแก้ไข **AOD (Always-On Display)** แยกเลเยอร์จากหน้าปัดหลัก พร้อมตรวจพื้นหลังดำ (`#000000`) และคำนวณอัตราส่วนพิกเซลสว่าง (`AOD lit-pixel ratio <= 15%`) เพื่อลดความเสี่ยง Burn-in
+- **Preview Engine & Asset Management (`renderer/`):**
+  - เรนเดอร์ที่ความละเอียดอุปกรณ์จริง 410 × 502 ด้วย Pillow (WYSIWYG ตรงกับ Canvas), จำลองเวลาจริงหรือกำหนดเวลา/แบตเตอรี่/ก้าว/แคลอรี่/ชีพจรเอง และส่งออกภาพตัวอย่าง PNG
+  - นำเข้ารูปภาพ PNG/JPEG/BMP และฟอนต์ TTF/OTF แบบฝัง Base64 Data URI ลงในโปรเจกต์ `.rwfs`
+- **Project Format `.rwfs` (`project/`) & Device Profile (`device/`):**
+  - Schema v1.0.0 (Pydantic v2), New (Starter Template / Blank), Open, Save, Save As, Validator และเทมเพลต `templates/default_digital_410x502.rwfs`
+- **Binary Parser Prototype (`compiler/`):**
+  - ตรวจสอบไฟล์ `.bin` แบบ Read-only ทั้งผ่านเมนูในโปรแกรมและ CLI (Magic Bytes, Adler-32/CRC32/SHA-256, Embedded PNG, Research Container)
+- **Automated Tests & CI (`tests/`, `.github/workflows/tests.yml`):**
+  - ชุดทดสอบ `pytest` 22 tests (ครอบคลุม Binary Parser, Device Profile, Project Schema, Renderer, EditorDocument และ Offscreen PySide6 MainWindow) และ `ruff` lint
 
 ### กำลังพัฒนา / วางแผนไว้ (Planned / Experimental / Not Implemented)
-- **Desktop Visual Editor (Phase 2 — Not Implemented):** แอป PySide6, Canvas 410 × 502, Drag & Drop, Layer Manager, Property Inspector, AOD Designer และ Preview Engine
-- **Native `.bin` Compiler สำหรับ Redmi Watch 5 Lite (Phase 3 — Not Implemented):** รอผลยืนยันโครงสร้าง Binary จริงจากไฟล์อ้างอิงของอุปกรณ์ก่อนพัฒนา Encoder
-- **Bluetooth Installer (Phase 4 — Experimental / Research Only):** ยังไม่รองรับการส่งไฟล์ไปยังนาฬิกาจริงจนกว่าจะพิสูจน์โปรโตคอล Xiaomi Protobuf BLE ที่ได้รับอนุญาตและปลอดภัย
-- **Windows Executable Build (Phase 5 — Not Implemented):** จะรองรับ PyInstaller build หลังจบ Phase 2–4
+- **Native `.bin` Compiler สำหรับ Redmi Watch 5 Lite (Phase 3 — Not Implemented):** รอไฟล์ `.bin` อ้างอิงจากอุปกรณ์จริงมายืนยัน Byte Offset, Resource Table และ Compression ก่อนพัฒนา Encoder
+- **Bluetooth Installer (Phase 4 — Experimental / Research Mode Only):** ล็อกอยู่ใน Research Mode ยังไม่รองรับการส่งไฟล์ไปยังนาฬิกาจริงจนกว่าจะพิสูจน์โปรโตคอล Xiaomi Protobuf BLE ที่ได้รับอนุญาตและปลอดภัย
+- **Windows Executable Build `.exe` (Phase 5 — Planned):** จะรองรับการแพ็กด้วย PyInstaller ในระยะที่ 5
 
 ---
 
@@ -46,7 +59,12 @@ cd RedmiWatchface
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
-pip install -e ".[dev]"
+pip install -e ".[ui,dev]"
+```
+
+### การเปิดโปรแกรม Desktop Editor
+```powershell
+.\.venv\Scripts\python.exe -m app.main
 ```
 
 ### การรันชุดทดสอบและ Lint
@@ -73,12 +91,16 @@ RedmiWatchface/
 ├── requirements.txt
 ├── .gitignore
 ├── .env.example
+├── app/                # Entry point, MainWindow, Settings และ Dark Theme (PySide6)
+├── designer/           # EditorDocument, 410x502 Canvas, Layers, Properties, Tools, Autosave, Diagnostics
+├── components/         # Component Catalog & Factories (11 ประเภท)
+├── renderer/           # Headless Pillow Preview Engine, Fonts, Images และ Sensor Simulation
 ├── device/             # Device Profile ของ Redmi Watch 5 Lite
 ├── project/            # .rwfs Project Schema, Loader, Saver, Validator
 ├── compiler/           # Phase 1 Binary Parser Prototype และ Structural Verifier
 ├── installer/          # BLE Installer Research Mode & Safety Guardrails
 ├── templates/          # เทมเพลตโปรเจกต์ .rwfs เริ่มต้น (410x502)
-├── tests/              # ชุดทดสอบอัตโนมัติ (pytest)
+├── tests/              # ชุดทดสอบอัตโนมัติ (pytest — 22 tests)
 ├── docs/               # เอกสารสถาปัตยกรรม วิจัย คู่มือ และ AI Handoff
 └── .github/workflows/  # GitHub Actions CI (Windows + Python 3.11 + ruff + pytest)
 ```
@@ -100,7 +122,8 @@ RedmiWatchface/
 
 ## ข้อจำกัด ความเสี่ยง และใบอนุญาต
 
-- **ยังไม่รองรับการ Compile หรือติดตั้งบน Redmi Watch 5 Lite จริง** จนกว่าจะผ่านการยืนยัน Binary Structure และทดสอบกับอุปกรณ์จริง
+- **ยังไม่รองรับการ Compile เป็น `.bin` หรือติดตั้งลง Redmi Watch 5 Lite จริง** จนกว่าจะผ่านการยืนยัน Binary Structure และทดสอบกับอุปกรณ์จริง
+- **Data Bindings ทุกชนิดยังอยู่ในโหมด `simulated`** เพื่อใช้จำลองบน Desktop Editor จนกว่าจะตรวจสอบรายการที่ Firmware รองรับจริง
 - **ห้ามใช้ไฟล์ Research Fixture (`RWFS` magic) แฟลชลงนาฬิกาจริง** ไฟล์ดังกล่าวใช้สำหรับทดสอบ Parser/Verifier เท่านั้น
 - **ใบอนุญาต (`LICENSE`):** ยังไม่ได้ระบุไฟล์ `LICENSE` เพื่อให้เจ้าของโครงการเป็นผู้เลือกใบอนุญาตอย่างเป็นทางการเอง
 - **การรายงานปัญหา:** สามารถเปิด GitHub Issue ได้ที่ https://github.com/saridpol6-cpu/RedmiWatchface/issues

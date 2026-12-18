@@ -5,6 +5,33 @@
 ---
 
 ## ยังไม่ออกเวอร์ชัน (Unreleased)
+วันที่ปรับปรุง: 2026-12-18 09:28 (Asia/Bangkok, UTC+7)
+
+### เพิ่มใหม่ — Milestone Phase 2: Desktop Editor MVP (2026-12-18 09:28 Asia/Bangkok, UTC+7)
+- สร้างแอปพลิเคชัน Windows Desktop ด้วย `PySide6-Essentials` (`app/main.py`, `app/window.py`, `app/settings.py`, `app/theme/dark.py`) สไตล์ Professional Dark UI พร้อมใช้งานได้เต็มรูปแบบโดยไม่ต้องเชื่อมต่อ Bluetooth
+- สร้าง Preview Engine แบบ Headless ด้วย Pillow (`renderer/engine.py`, `renderer/preview.py`, `renderer/fonts.py`, `renderer/images.py`) รองรับการเรนเดอร์ 410 × 502 ทั้ง Active Mode และ AOD Mode, คำนวณ `compute_lit_pixel_ratio`, ส่งออกภาพ PNG และรองรับการฝังรูปภาพ PNG/JPEG/BMP และฟอนต์ TTF/OTF เป็น Base64 Data URI ในไฟล์ `.rwfs`
+- สร้างระบบองค์ประกอบหน้าปัดครบ 11 ประเภท (`components/registry.py`): Digital Clock, Analog Clock, Date, Battery, Steps, Calories, Heart Rate, Progress (Arc/Bar), Text, Shape และ Image
+- สร้างโมเดลจัดการเอกสารและประวัติการแก้ไข `EditorDocument` (`designer/document.py`) รองรับ Undo/Redo สูงสุด 200 ขั้น, การจัดแนวและกระจายวัตถุ (`designer/tools.py`), ระบบตรวจสอบความถูกต้องและอัตราพิกเซลสว่างของ AOD (`designer/diagnostics.py`) และระบบบันทึกสำรองอัตโนมัติแบบไม่ทับไฟล์ผู้ใช้ (`designer/autosave.py`)
+- สร้างชุด Widget ของ Visual Designer: `CanvasView` 410 × 502 (`designer/canvas.py` — Drag & Drop, Select, Move, Resize handle, Grid, Snap, Safe Area, Zoom), `LayersPanel` (`designer/layers.py`), `PropertiesPanel` (`designer/properties.py`), `ComponentPalette` & `SimulationPanel` (`designer/palette.py`), `AssetsPanel` & `DiagnosticsPanel` (`designer/panels.py`)
+- เชื่อมเมนูตรวจสอบไฟล์ `.bin` แบบ Read-only เข้ากับ `compiler.parser` และแสดงสถานะตามจริงสำหรับ Native Compiler (Phase 3 — ยังไม่เปิดใช้งาน) และ Bluetooth Installer (Phase 4 — Research Mode)
+- เพิ่มชุดทดสอบอัตโนมัติสำหรับ Phase 2 (`tests/test_renderer.py`, `tests/test_editor_document.py`, `tests/test_desktop_ui.py`) และอัปเดต GitHub Actions CI ให้รันทั้ง Headless และ Offscreen Qt UI (`QT_QPA_PLATFORM=offscreen`)
+
+### เปลี่ยนแปลง (Changed)
+- ปรับ dependency ส่วน UI ใน `pyproject.toml` และ `requirements.txt` เป็น `PySide6-Essentials>=6.7.0` เพื่อลดขนาดแพ็กเกจที่ไม่จำเป็น (เช่น QtWebEngine) และเพิ่ม entry point `rwfs-studio`
+
+### การทดสอบ (Testing — 2026-12-18 09:28 Asia/Bangkok, UTC+7)
+- รัน `ruff check .` ผ่าน 0 errors
+- รัน `pytest` (รวม Offscreen PySide6 UI) ผ่าน 22/22 tests บน Python 3.11.9 (Windows)
+
+### ข้อจำกัดที่ทราบ (Known Limitations)
+- ยังไม่สามารถ Compile ไฟล์ `.bin` สำหรับ Redmi Watch 5 Lite จริงได้ จนกว่าจะได้ไฟล์ `.bin` อ้างอิงจริงมายืนยัน Byte Layout
+- Data Bindings ทุกชนิดยังแสดงและจำลองในสถานะ `simulated` จนกว่าจะยืนยันกับ Firmware ของนาฬิกาจริง
+- ยังไม่สามารถติดตั้งหน้าปัดผ่าน Bluetooth ได้จริง (ล็อกอยู่ใน Research Mode)
+- ยังไม่มีไฟล์ `LICENSE` รอเจ้าของโครงการเลือกใบอนุญาตอย่างเป็นทางการ
+
+---
+
+## Milestone Phase 1 — Foundation & Binary Research Prototype
 วันที่ปรับปรุง: 2026-12-18 08:08 (Asia/Bangkok, UTC+7)
 
 ### เพิ่มใหม่ (Added)
@@ -23,9 +50,3 @@
 ### การทดสอบ (Testing)
 - รัน `ruff check .` ผ่าน 0 errors
 - รัน `pytest` ผ่าน 11/11 tests บน Python 3.11.9 (Windows)
-
-### ข้อจำกัดที่ทราบ (Known Limitations)
-- ยังไม่มี Desktop Editor UI (วางแผนใน Phase 2)
-- ยังไม่สามารถ Compile ไฟล์ `.bin` สำหรับ Redmi Watch 5 Lite จริงได้ จนกว่าจะได้ไฟล์ `.bin` อ้างอิงจริงมายืนยัน Byte Layout
-- ยังไม่สามารถติดตั้งหน้าปัดผ่าน Bluetooth ได้จริง (อยู่ใน Research Mode)
-- ยังไม่มีไฟล์ `LICENSE` รอเจ้าของโครงการเลือกใบอนุญาตอย่างเป็นทางการ
