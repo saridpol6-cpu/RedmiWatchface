@@ -4,8 +4,13 @@ from __future__ import annotations
 
 import asyncio
 import importlib.util
+from collections.abc import Coroutine
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from enum import Enum
+from typing import TypeVar
+
+_T = TypeVar("_T")
 
 # Bluetooth SIG Company ID for Xiaomi Inc. (0x038F = 911)
 XIAOMI_COMPANY_ID = 0x038F
@@ -159,9 +164,20 @@ async def scan_ble_devices(timeout_sec: float = 5.0) -> list[DiscoveredWatchDevi
     return results
 
 
+def _run_in_worker_thread(coro: Coroutine[object, object, _T]) -> _T:
+    """Run an asyncio coroutine on a clean worker thread.
+
+    PySide6 initializes the Windows main GUI thread as COM STA, which breaks
+    bleak's WinRT callbacks ('Thread is configured for Windows GUI but
+    callbacks are not working'). Running on a fresh worker thread avoids STA.
+    """
+    with ThreadPoolExecutor(max_workers=1, thread_name_prefix="rwfs-ble") as pool:
+        return pool.submit(asyncio.run, coro).result()
+
+
 def scan_ble_devices_sync(timeout_sec: float = 5.0) -> list[DiscoveredWatchDevice]:
-    """Synchronous wrapper around `scan_ble_devices` for CLI/desktop dialogs."""
-    return asyncio.run(scan_ble_devices(timeout_sec=timeout_sec))
+    """Synchronous wrapper around `scan_ble_devices` safe from a Qt GUI thread."""
+    return _run_in_worker_thread(scan_ble_devices(timeout_sec=timeout_sec))
 
 
 def decode_standard_characteristic(uuid: str, raw: bytes) -> tuple[str, str] | None:
@@ -240,5 +256,5 @@ def inspect_ble_device_gatt_sync(
     *,
     timeout_sec: float = 10.0,
 ) -> GattInspectionResult:
-    """Synchronous wrapper around `inspect_ble_device_gatt`."""
-    return asyncio.run(inspect_ble_device_gatt(address, timeout_sec=timeout_sec))
+    """Synchronous wrapper around `inspect_ble_device_gatt` safe from a Qt GUI thread."""
+    return _run_in_worker_thread(inspect_ble_device_gatt(address, timeout_sec=timeout_sec))

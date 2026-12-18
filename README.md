@@ -1,6 +1,6 @@
 # REDMI WATCH FACE STUDIO
 
-ปรับปรุงล่าสุด: 2026-12-18 14:11 (Asia/Bangkok, UTC+7)
+ปรับปรุงล่าสุด: 2026-12-18 14:16 (Asia/Bangkok, UTC+7)
 
 โปรแกรม Windows Desktop แบบอิสระสำหรับออกแบบ แก้ไข จำลอง ตรวจสอบ สร้างไฟล์ Native Watch Face และวิจัยระบบติดตั้งหน้าปัดสำหรับ **Xiaomi Redmi Watch 5 Lite** โดยพัฒนาสถาปัตยกรรม Editor, Project Format (`.rwfs`), Preview Engine, Native Compiler และ Installer Research ภายในโครงการเอง ไม่พึ่งพา Mi Create หรือ EasyFace เป็น dependency หลัก
 
@@ -43,7 +43,7 @@
 - **Installer Research Guardrails & Read-only BLE Connect (`installer/`):**
   - ติดตั้ง `bleak` และพัฒนาโมดูล `bluetooth.py`, `pairing.py`, `transfer.py` รองรับทั้ง **สแกนหาอุปกรณ์ BLE** และ **เชื่อมต่ออ่านข้อมูลเครื่อง (Model Number, Firmware Revision, Battery, GATT Services) แบบ Read-only** จากนาฬิกาจริง พร้อมล็อกไม่ให้ส่งคำสั่ง Pairing/Transfer ที่ยังไม่ผ่านการพิสูจน์
 - **Automated Tests & CI (`tests/`, `.github/workflows/tests.yml`):**
-  - ชุดทดสอบ `pytest` **31 tests** (ครอบคลุม Phase 1 Binary Parser, Phase 2 Desktop UI/Renderer/EditorDocument/Templates, Phase 3 Container + `0x07` Descriptor Round-trip และ Phase 4 BLE Connect/GATT Decode/Guardrails) และ `ruff` lint
+  - ชุดทดสอบ `pytest` **32 tests** (ครอบคลุม Phase 1 Binary Parser, Phase 2 Desktop UI/Renderer/EditorDocument/Templates, Phase 3 Container + `0x07` Descriptor Round-trip และ Phase 4 BLE Connect/GATT Decode/Guardrails) และ `ruff` lint
 
 ### กำลังพัฒนา / วางแผนไว้ (Planned / Experimental / Not Implemented)
 - **Native `.bin` Pixel Bitstream & Hardware Verification (Phase 3 — Experimental):** อยู่ระหว่างถอดรหัสสตรีมพิกเซล `0x43 0x08` (`bd f7 00 8c ...`) และรอทดสอบบน Redmi Watch 5 Lite จริง (**ห้ามแฟลชไฟล์ Experimental ลงนาฬิกาจริงก่อนผ่านการยืนยัน**)

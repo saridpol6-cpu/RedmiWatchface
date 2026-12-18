@@ -5,9 +5,18 @@
 ---
 
 ## ยังไม่ออกเวอร์ชัน (Unreleased)
-วันที่ปรับปรุง: 2026-12-18 14:11 (Asia/Bangkok, UTC+7)
+วันที่ปรับปรุง: 2026-12-18 14:16 (Asia/Bangkok, UTC+7)
 
-### เพิ่มใหม่ (Added)
+### แก้ไข (Fixed)
+- แก้ไขปัญหา `Thread is configured for Windows GUI but callbacks are not working` เมื่อสแกน/เชื่อมต่อ BLE จากหน้าต่าง PySide6 โดยย้าย `scan_ble_devices_sync` และ `inspect_ble_device_gatt_sync` ใน `installer/bluetooth.py` ไปรันบน worker thread แยกจาก COM STA thread หลัก
+- เพิ่ม `test_run_in_worker_thread_executes_off_main_thread` ใน `tests/test_installer_ble.py` รวมเป็น **32 tests**
+
+### การทดสอบ (Testing — 2026-12-18 14:16 Asia/Bangkok, UTC+7)
+- รัน `ruff check .` ผ่าน 0 errors และ `pytest` ผ่าน 32/32 tests
+
+---
+
+### เพิ่มใหม่ (2026-12-18 14:11 Asia/Bangkok, UTC+7)
 - เพิ่มความสามารถ **เชื่อมต่อนาฬิกาผ่าน BLE แบบ Read-only GATT** (`inspect_ble_device_gatt`, `inspect_ble_device_gatt_sync`, `decode_standard_characteristic` ใน `installer/bluetooth.py`) พร้อมติดตั้ง `bleak` (`3.1.0`) ในสภาพแวดล้อมหลัก
 - ปรับปรุงเมนู **Install → เชื่อมต่อ / ตรวจสอบนาฬิกา BLE (Research Mode — Read-only)…** ใน `app/window.py` ให้กดสแกน เลือกนาฬิกา และเชื่อมต่ออ่าน Model Number, Firmware Revision, Battery และรายการ GATT Services ได้จริง (โดยไม่ส่งคำสั่งเขียนหรือแฟลชไฟล์ใด ๆ)
 - เพิ่มการทดสอบ `test_decode_standard_gatt_characteristics` ใน `tests/test_installer_ble.py` รวมเป็น **31 tests**

@@ -14,6 +14,7 @@ from installer import (
     get_pairing_readiness,
     is_bleak_available,
 )
+from installer.bluetooth import _run_in_worker_thread
 
 
 def test_classify_ble_device_identifies_xiaomi_candidates() -> None:
@@ -69,3 +70,15 @@ def test_decode_standard_gatt_characteristics() -> None:
     res = GattInspectionResult(address="AA:BB:CC:DD:EE:FF", connected=True)
     assert res.connected is True
     assert isinstance(is_bleak_available(), bool)
+
+
+def test_run_in_worker_thread_executes_off_main_thread() -> None:
+    import threading
+
+    main_ident = threading.get_ident()
+
+    async def _probe() -> int:
+        return threading.get_ident()
+
+    worker_ident = _run_in_worker_thread(_probe())
+    assert worker_ident != main_ident

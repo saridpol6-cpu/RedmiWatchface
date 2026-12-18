@@ -1,6 +1,6 @@
 # บันทึกส่งต่องานระหว่างโมเดล AI (AI HANDOFF)
 
-- **วันที่และเวลาจริง:** 2026-12-18 14:11 (Asia/Bangkok, UTC+7)
+- **วันที่และเวลาจริง:** 2026-12-18 14:16 (Asia/Bangkok, UTC+7)
 - **โมเดลที่ใช้ใน Session นี้:** Gemini 4 Hydrogen (Medium) (ต่อยอดจาก Phase 2 ของ Gemini 4 Carbon)
 - **Repository:** https://github.com/saridpol6-cpu/RedmiWatchface
 - **Branch:** `main`
@@ -15,7 +15,7 @@
 - ถอดโครงสร้าง Container `5A A5 34 12` (172-byte File Header, Watchface ID/Name, 84-byte Screen Header, Widget Table `0x0100`, พิกัด `(x, y)` และ 12-byte Preview Header `0x00000C28` ขนาด `244×298`) และอัปเดต `docs/BINARY_FORMAT_SPEC.md` + `docs/BINARY_RESEARCH_CHECKLIST.md`
 - สร้าง `compiler/container.py`, `compiler/compression.py`, `compiler/encoder.py` และอัปเกรด `compiler/parser.py` + `compiler/verifier.py` ให้ Parse และ Verify ไฟล์ `5A A5 34 12` จริงได้
 - เชื่อมเมนู Compile Experimental Container เข้ากับ `app/window.py`
-- ติดตั้ง `bleak 3.1.0` และพัฒนา Read-only BLE GATT Connection (`inspect_ble_device_gatt`, `decode_standard_characteristic`) ใน `installer/bluetooth.py` พร้อมหน้าต่างสแกนและเชื่อมต่ออ่านข้อมูลนาฬิกาจริงใน `app/window.py` (`Install → เชื่อมต่อ / ตรวจสอบนาฬิกา BLE (Research Mode — Read-only)…`)
+- แก้ไข WinRT COM STA conflict ใน `installer/bluetooth.py` (`_run_in_worker_thread`) เพื่อให้สแกนและเชื่อมต่อ BLE จาก PySide6 GUI thread บน Windows ได้โดยไม่เกิด error `Thread is configured for Windows GUI but callbacks are not working`
 - เพิ่ม `tests/test_compiler_phase3.py` และรัน `ruff check .` + `pytest` ผ่าน 27/27 tests (0 warnings)
 
 ## 2. ไฟล์ที่สร้าง/แก้ไข
@@ -29,7 +29,7 @@
 | คำสั่ง | ผลลัพธ์ | รายละเอียด |
 | :--- | :--- | :--- |
 | `.venv\Scripts\python.exe -m ruff check .` | **PASS** | `All checks passed!` |
-| `$env:QT_QPA_PLATFORM="offscreen"; .venv\Scripts\python.exe -m pytest` | **PASS** | `31 passed in 2.10s` (0 warnings) |
+| `$env:QT_QPA_PLATFORM="offscreen"; .venv\Scripts\python.exe -m pytest` | **PASS** | `32 passed in 2.10s` (0 warnings) |
 
 ## 4. ข้อตกลงทางเทคนิคที่ต้องรักษา
 
