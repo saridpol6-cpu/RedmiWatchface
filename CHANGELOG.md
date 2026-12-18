@@ -5,9 +5,20 @@
 ---
 
 ## ยังไม่ออกเวอร์ชัน (Unreleased)
-วันที่ปรับปรุง: 2026-12-18 14:00 (Asia/Bangkok, UTC+7)
+วันที่ปรับปรุง: 2026-12-18 14:06 (Asia/Bangkok, UTC+7)
 
-### เพิ่มใหม่ (Added)
+### เพิ่มใหม่ — Phase 4 (Part 1): BLE Research Scanner & Guardrails (2026-12-18 14:06 Asia/Bangkok, UTC+7)
+- พัฒนา `installer/bluetooth.py` (`classify_ble_device`, `scan_ble_devices`, `scan_ble_devices_sync`, `is_bleak_available`) สำหรับสแกนอุปกรณ์ BLE แบบ Read-only และคัดกรองอุปกรณ์ตระกูล Xiaomi/Redmi (SIG ID `0x038F`, Wearable UUIDs, ชื่อรุ่น)
+- สร้าง `installer/pairing.py` (`get_pairing_readiness`) และ `installer/transfer.py` (`ensure_transfer_allowed`, `TransferBlockedError`) เพื่อล็อกการ Pairing/Transfer ไว้ใน Research Mode จนกว่าจะพิสูจน์โปรโตคอลที่ปลอดภัย
+- เชื่อมเมนู **Install → ค้นหาอุปกรณ์ BLE (Research Mode — Read-only)…** เข้ากับ `app/window.py`
+- เพิ่มชุดทดสอบ `tests/test_installer_ble.py` (2 tests) รวมเป็น **30 tests**
+
+### การทดสอบ (Testing — 2026-12-18 14:06 Asia/Bangkok, UTC+7)
+- รัน `ruff check .` ผ่าน 0 errors และ `pytest` ผ่าน 30/30 tests
+
+---
+
+### เพิ่มใหม่ (2026-12-18 14:00 Asia/Bangkok, UTC+7)
 - อัปเกรด `compiler/container.py` (`XiaomiValueDescriptor`) และ `compiler/encoder.py` (`LAYER_BINDING_CODES`) ให้สร้างและอ่านตาราง Data-Bound Widget Descriptors (`0x07` Table) ตามรหัสจริงที่พบใน `CleanFace.face` (`0x14011108`, `0x10011218`, `0x10014108`, `0x10012108`, `0x10012308`, `0x20004108`)
 - เพิ่มเทมเพลตหน้าปัดสไตล์ Bento Grid [templates/bento_health_410x502.rwfs](templates/bento_health_410x502.rwfs) (14 เลเยอร์ + AOD) พร้อมทดสอบ schema/validation
 

@@ -48,7 +48,12 @@ from designer.properties import PropertiesPanel
 from designer.qt_utils import pil_to_qimage
 from designer.tools import AlignMode, DistributeAxis, align_layers, distribute_layers
 from device.redmi_watch_5_lite import get_default_device_profile
-from installer.bluetooth import get_installer_status
+from installer.bluetooth import (
+    get_installer_status,
+    is_bleak_available,
+    scan_ble_devices_sync,
+)
+from installer.pairing import get_pairing_readiness
 from project.schema import LayerType
 from renderer.engine import render_project
 from renderer.fonts import encode_font_file_as_data_uri
@@ -351,6 +356,11 @@ class MainWindow(QMainWindow):
             install_menu,
             "สถานะระบบติดตั้ง Bluetooth (Research Mode)…",
             self.action_installer_status,
+        )
+        self._add_action(
+            install_menu,
+            "ค้นหาอุปกรณ์ BLE (Research Mode — Read-only)…",
+            self.action_scan_ble,
         )
 
         # Populate toolbar
@@ -841,16 +851,56 @@ class MainWindow(QMainWindow):
         )
 
     def action_installer_status(self) -> None:
+        pairing = get_pairing_readiness()
         QMessageBox.information(
             self,
             "Bluetooth Installer (Phase 4 — Research Mode)",
             f"สถานะปัจจุบัน: {self.installer_status.mode.value.upper()}\n"
             f"ยืนยันโปรโตคอลแล้ว: {self.installer_status.protocol_verified}\n"
-            f"พร้อมส่งไฟล์ไปยังนาฬิกา: {self.installer_status.can_transfer}\n\n"
+            f"พร้อมส่งไฟล์ไปยังนาฬิกา: {self.installer_status.can_transfer}\n"
+            f"Pairing รองรับแล้ว: {pairing.pairing_supported}\n\n"
             f"{self.installer_status.summary}\n\n"
+            f"ข้อกำหนดการ Pairing: {pairing.blocking_reason}\n\n"
             "หมายเหตุ: Desktop Editor สามารถใช้งานออกแบบ บันทึก .rwfs และจำลองหน้าจอได้เต็มรูปแบบ "
             "โดยไม่จำเป็นต้องเชื่อมต่อ Bluetooth",
         )
+
+    def action_scan_ble(self) -> None:
+        if not is_bleak_available():
+            QMessageBox.information(
+                self,
+                "ค้นหาอุปกรณ์ BLE (Research Mode)",
+                "ยังไม่ได้ติดตั้งไลบรารีเสริม 'bleak'\n\n"
+                "หากต้องการเปิดใช้งานตัวสแกน BLE แบบ Read-only บน Windows ให้รันคำสั่ง:\n"
+                "  .\\.venv\\Scripts\\python.exe -m pip install -e \".[ble]\"",
+            )
+            return
+        try:
+            devices = scan_ble_devices_sync(timeout_sec=4.0)
+        except Exception as exc:  # noqa: BLE001
+            QMessageBox.warning(self, "สแกน BLE ไม่สำเร็จ", str(exc))
+            return
+
+        lines = [
+            f"{'[Xiaomi Candidate] ' if d.is_xiaomi_candidate else ''}"
+            f"{d.name} | {d.address} | RSSI={d.rssi} | {d.match_reason or '-'}"
+            for d in devices
+        ]
+        text = "\n".join(lines) if lines else "ไม่พบอุปกรณ์ BLE ในบริเวณใกล้เคียง"
+
+        dlg = QDialog(self)
+        dlg.setWindowTitle("ผลการสแกน BLE (Read-only Research Mode)")
+        dlg.resize(640, 420)
+        layout = QVBoxLayout(dlg)
+        viewer = QPlainTextEdit()
+        viewer.setReadOnly(True)
+        viewer.setPlainText(text)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+        buttons.rejected.connect(dlg.reject)
+        buttons.accepted.connect(dlg.accept)
+        layout.addWidget(viewer)
+        layout.addWidget(buttons)
+        dlg.exec()
 
     # ------------------------------------------------------------------ timers & lifecycle
     def _on_clock_tick(self) -> None:

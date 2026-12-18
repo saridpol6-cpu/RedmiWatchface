@@ -1,6 +1,6 @@
 # REDMI WATCH FACE STUDIO
 
-ปรับปรุงล่าสุด: 2026-12-18 14:00 (Asia/Bangkok, UTC+7)
+ปรับปรุงล่าสุด: 2026-12-18 14:06 (Asia/Bangkok, UTC+7)
 
 โปรแกรม Windows Desktop แบบอิสระสำหรับออกแบบ แก้ไข จำลอง ตรวจสอบ สร้างไฟล์ Native Watch Face และวิจัยระบบติดตั้งหน้าปัดสำหรับ **Xiaomi Redmi Watch 5 Lite** โดยพัฒนาสถาปัตยกรรม Editor, Project Format (`.rwfs`), Preview Engine, Native Compiler และ Installer Research ภายในโครงการเอง ไม่พึ่งพา Mi Create หรือ EasyFace เป็น dependency หลัก
 
@@ -40,8 +40,10 @@
 - **Binary Parser & Phase 3 Experimental Container Compiler (`compiler/`):**
   - **Parser & Verifier (`parser.py`, `container.py`, `verifier.py`):** รองรับการอ่านและตรวจสอบโครงสร้างจริงของ Xiaomi RTOS Container (`5A A5 34 12` — File Header 172B, Screen Header, Widget Table `0x0100`, พิกัด `(x, y)` และ Preview Header `244×298`) ยืนยันแล้วบน `CleanFace.face` และ `CleanFaceKms.face`
   - **Experimental Encoder (`encoder.py`, `compression.py`):** แปลงโปรเจกต์ `.rwfs` เป็นโครงสร้าง `5A A5 34 12` พร้อม Preview `244×298` และตรวจสอบ Round-trip (`compile -> inspect -> verify`) โดยระบุสถานะ `experimental=True` และ `flash_ready=False` จนกว่าจะยืนยันอัลกอริทึมบีบอัดพิกเซล `0x43 0x08` และทดสอบบนนาฬิกาจริง
+- **Installer Research Guardrails & Read-only BLE Scanner (`installer/`):**
+  - โมดูล `bluetooth.py`, `pairing.py`, `transfer.py` รองรับการสแกนอุปกรณ์ BLE แบบ Read-only (ตรวจจับ Xiaomi SIG ID `0x038F`, Service UUID และชื่อรุ่นเมื่อติดตั้ง `.[ble]`) พร้อมระบบป้องกันไม่ให้ส่งคำสั่ง Pairing/Transfer ที่ยังไม่ผ่านการพิสูจน์ไปยังนาฬิกาจริง
 - **Automated Tests & CI (`tests/`, `.github/workflows/tests.yml`):**
-  - ชุดทดสอบ `pytest` **28 tests** (ครอบคลุม Phase 1 Binary Parser, Phase 2 Desktop UI/Renderer/EditorDocument/Templates และ Phase 3 Container + `0x07` Descriptor Round-trip) และ `ruff` lint
+  - ชุดทดสอบ `pytest` **30 tests** (ครอบคลุม Phase 1 Binary Parser, Phase 2 Desktop UI/Renderer/EditorDocument/Templates, Phase 3 Container + `0x07` Descriptor Round-trip และ Phase 4 BLE Classifier/Guardrails) และ `ruff` lint
 
 ### กำลังพัฒนา / วางแผนไว้ (Planned / Experimental / Not Implemented)
 - **Native `.bin` Pixel Bitstream & Hardware Verification (Phase 3 — Experimental):** อยู่ระหว่างถอดรหัสสตรีมพิกเซล `0x43 0x08` (`bd f7 00 8c ...`) และรอทดสอบบน Redmi Watch 5 Lite จริง (**ห้ามแฟลชไฟล์ Experimental ลงนาฬิกาจริงก่อนผ่านการยืนยัน**)

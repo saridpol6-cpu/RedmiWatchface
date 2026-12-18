@@ -1,6 +1,6 @@
 # แผนการพัฒนาโครงการ (PROJECT PLAN) — REDMI WATCH FACE STUDIO
 
-ปรับปรุงล่าสุด: 2026-12-18 10:47 (Asia/Bangkok, UTC+7)
+ปรับปรุงล่าสุด: 2026-12-18 14:06 (Asia/Bangkok, UTC+7)
 
 ## ภาพรวมโครงการ
 
@@ -48,10 +48,11 @@
 - [ ] ถอดรหัสและยืนยันสตรีมบีบอัดพิกเซล `0x43 0x08` (`bd f7 00 8c ...`) แบบ Byte-for-byte
 - [ ] ทดสอบแฟลชและแสดงผลบน Redmi Watch 5 Lite จริง (ต้องผ่านการยืนยัน codec ก่อน)
 
-### PHASE 4 — Bluetooth Installer (รอดำเนินการ — Research Mode)
+### PHASE 4 — Bluetooth Installer (กำลังดำเนินการ — Research Scanner & Guardrails เสร็จแล้ว)
 **เป้าหมาย:** วิจัยและพัฒนาช่องทางติดตั้งอิสระผ่าน BLE (Xiaomi Protobuf) เฉพาะวิธีที่ได้รับอนุญาตและพิสูจน์แล้ว
 
-- [ ] BLE Scanner และ Device Identification ด้วย `bleak`
+- [x] BLE Read-only Scanner & Xiaomi/Redmi Device Classification (`installer/bluetooth.py` + เมนูใน Desktop Editor)
+- [x] Pairing Readiness & Transfer Safety Guardrails (`installer/pairing.py`, `installer/transfer.py`)
 - [ ] วิจัย Pairing / Authentication และ Transfer Protocol อย่างปลอดภัย (ไม่ข้ามระบบยืนยันตัวตน)
 - [ ] ทดลอง Transfer และ Verify บนอุปกรณ์จริง (หากโปรโตคอลรองรับ)
 

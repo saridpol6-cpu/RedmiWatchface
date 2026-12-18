@@ -1,9 +1,16 @@
-"""BLE Research Mode status and safety guardrails for Redmi Watch 5 Lite."""
+"""BLE Research Mode status, read-only scanner, and safety guardrails for Redmi Watch 5 Lite."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+import asyncio
+import importlib.util
+from dataclasses import dataclass, field
 from enum import Enum
+
+# Bluetooth SIG Company ID for Xiaomi Inc. (0x038F = 911)
+XIAOMI_COMPANY_ID = 0x038F
+XIAOMI_CANDIDATE_SERVICE_PREFIXES = ("0000fee0", "0000fee1", "0000fd70")
+XIAOMI_NAME_HINTS = ("redmi watch", "xiaomi", "mi watch", "watch 5")
 
 
 class InstallerMode(str, Enum):
@@ -23,6 +30,18 @@ class InstallerStatus:
     summary: str
 
 
+@dataclass(frozen=True)
+class DiscoveredWatchDevice:
+    """Read-only BLE advertisement summary from discovery."""
+
+    name: str
+    address: str
+    rssi: int | None = None
+    is_xiaomi_candidate: bool = False
+    match_reason: str = ""
+    service_uuids: list[str] = field(default_factory=list)
+
+
 def get_installer_status() -> InstallerStatus:
     """Return current safety-gated installer status."""
     return InstallerStatus(
@@ -34,3 +53,74 @@ def get_installer_status() -> InstallerStatus:
             "watch face transfer protocol for Redmi Watch 5 Lite are not yet verified."
         ),
     )
+
+
+def is_bleak_available() -> bool:
+    """Return True if the optional `bleak` BLE library is installed."""
+    return importlib.util.find_spec("bleak") is not None
+
+
+def classify_ble_device(
+    *,
+    name: str | None,
+    address: str,
+    rssi: int | None = None,
+    service_uuids: list[str] | None = None,
+    manufacturer_ids: set[int] | None = None,
+) -> DiscoveredWatchDevice:
+    """Classify a BLE advertisement as a Xiaomi/Redmi wearable candidate (read-only)."""
+    clean_name = (name or "").strip() or "(Unknown)"
+    lowered = clean_name.lower()
+    uuids = [u.lower() for u in (service_uuids or [])]
+    mfr_ids = manufacturer_ids or set()
+
+    reasons: list[str] = []
+    if XIAOMI_COMPANY_ID in mfr_ids:
+        reasons.append("Xiaomi SIG ID (0x038F)")
+    if any(u.startswith(XIAOMI_CANDIDATE_SERVICE_PREFIXES) for u in uuids):
+        reasons.append("Xiaomi Wearable UUID")
+    if any(hint in lowered for hint in XIAOMI_NAME_HINTS):
+        reasons.append("Device Name Match")
+
+    return DiscoveredWatchDevice(
+        name=clean_name,
+        address=address,
+        rssi=rssi,
+        is_xiaomi_candidate=bool(reasons),
+        match_reason=", ".join(reasons),
+        service_uuids=uuids,
+    )
+
+
+async def scan_ble_devices(timeout_sec: float = 5.0) -> list[DiscoveredWatchDevice]:
+    """Perform a read-only BLE scan using `bleak` (never connects or writes)."""
+    if not is_bleak_available():
+        raise RuntimeError(
+            "Optional package 'bleak' is not installed. "
+            "Install it with: pip install -e \".[ble]\""
+        )
+
+    from bleak import BleakScanner
+
+    discovered = await BleakScanner.discover(timeout=max(1.0, float(timeout_sec)), return_adv=True)
+    results: list[DiscoveredWatchDevice] = []
+    for device, adv in discovered.values():
+        mfr_ids = set(getattr(adv, "manufacturer_data", {}).keys())
+        uuids = list(getattr(adv, "service_uuids", []) or [])
+        rssi = getattr(adv, "rssi", None)
+        results.append(
+            classify_ble_device(
+                name=device.name or getattr(adv, "local_name", None),
+                address=device.address,
+                rssi=rssi,
+                service_uuids=uuids,
+                manufacturer_ids=mfr_ids,
+            )
+        )
+    results.sort(key=lambda d: (not d.is_xiaomi_candidate, -(d.rssi or -999)))
+    return results
+
+
+def scan_ble_devices_sync(timeout_sec: float = 5.0) -> list[DiscoveredWatchDevice]:
+    """Synchronous wrapper around `scan_ble_devices` for CLI/desktop dialogs."""
+    return asyncio.run(scan_ble_devices(timeout_sec=timeout_sec))

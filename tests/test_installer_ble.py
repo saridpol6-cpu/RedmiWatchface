@@ -1,0 +1,51 @@
+"""Tests for Phase 4 BLE Research Mode scanner, classifier, and transfer guardrails."""
+
+import pytest
+
+from installer import (
+    XIAOMI_COMPANY_ID,
+    InstallerMode,
+    TransferBlockedError,
+    classify_ble_device,
+    ensure_transfer_allowed,
+    get_installer_status,
+    get_pairing_readiness,
+)
+
+
+def test_classify_ble_device_identifies_xiaomi_candidates() -> None:
+    by_name = classify_ble_device(name="Redmi Watch 5 Lite", address="AA:BB:CC:DD:EE:FF", rssi=-52)
+    assert by_name.is_xiaomi_candidate is True
+    assert "Device Name Match" in by_name.match_reason
+
+    by_company = classify_ble_device(
+        name=None,
+        address="11:22:33:44:55:66",
+        manufacturer_ids={XIAOMI_COMPANY_ID},
+    )
+    assert by_company.is_xiaomi_candidate is True
+    assert "0x038F" in by_company.match_reason
+
+    by_uuid = classify_ble_device(
+        name="Wearable",
+        address="11:22:33:44:55:77",
+        service_uuids=["0000FEE0-0000-1000-8000-00805F9B34FB"],
+    )
+    assert by_uuid.is_xiaomi_candidate is True
+    assert "UUID" in by_uuid.match_reason
+
+    other = classify_ble_device(name="Random Speaker", address="99:88:77:66:55:44")
+    assert other.is_xiaomi_candidate is False
+
+
+def test_pairing_and_transfer_blocked_in_research_mode() -> None:
+    status = get_installer_status()
+    assert status.mode == InstallerMode.RESEARCH
+    assert status.can_transfer is False
+
+    pairing = get_pairing_readiness()
+    assert pairing.pairing_supported is False
+    assert pairing.protocol_family == "xiaomi_protobuf_ble"
+
+    with pytest.raises(TransferBlockedError, match="Research Mode"):
+        ensure_transfer_allowed("test.bin")

@@ -1,6 +1,6 @@
 # สถานะการพัฒนาอย่างเป็นทางการ (DEVELOPMENT STATUS)
 
-ปรับปรุงล่าสุด: 2026-12-18 14:00 (Asia/Bangkok, UTC+7)
+ปรับปรุงล่าสุด: 2026-12-18 14:06 (Asia/Bangkok, UTC+7)
 
 - **Repository:** https://github.com/saridpol6-cpu/RedmiWatchface
 - **Branch:** `main`
@@ -22,12 +22,16 @@
 6. เชื่อมเมนู **Compile → ส่งออก Container 5A A5 34 12 (.bin/.face) [Experimental]…** ใน `app/window.py`
 7. เพิ่มชุดทดสอบ `tests/test_compiler_phase3.py` รวมเป็น **26 tests** ผ่านทั้งหมด
 
+### Phase 4 — Bluetooth Installer Research
+8. พัฒนา `installer/bluetooth.py` (Read-only BLE Scanner + Xiaomi/Redmi Classifier), `installer/pairing.py` (`get_pairing_readiness`), `installer/transfer.py` (`ensure_transfer_allowed` Guardrail) พร้อมเมนู **Install → ค้นหาอุปกรณ์ BLE (Research Mode — Read-only)…** ใน Desktop Editor
+9. เพิ่มชุดทดสอบ `tests/test_installer_ble.py` รวมเป็น **30 tests** ผ่านทั้งหมด
+
 ---
 
 ## 2. คำสั่งทดสอบและผลการทดสอบล่าสุด
 
 - `.\.venv\Scripts\python.exe -m ruff check .` -> **PASS** (`All checks passed!`)
-- `$env:QT_QPA_PLATFORM="offscreen"; .venv\Scripts\python.exe -m pytest` -> **PASS** (`28 passed in 1.85s`, 0 warnings)
+- `$env:QT_QPA_PLATFORM="offscreen"; .venv\Scripts\python.exe -m pytest` -> **PASS** (`30 passed in 1.79s`, 0 warnings)
 
 ---
 
