@@ -5,9 +5,19 @@
 ---
 
 ## ยังไม่ออกเวอร์ชัน (Unreleased)
-วันที่ปรับปรุง: 2026-12-18 14:16 (Asia/Bangkok, UTC+7)
+วันที่ปรับปรุง: 2026-12-18 14:28 (Asia/Bangkok, UTC+7)
 
-### แก้ไข (Fixed)
+### เพิ่มใหม่ (Added)
+- เพิ่มระบบค้นหา **Bluetooth Classic (BR/EDR)** ผ่าน `bthprops.cpl` (`scan_classic_bluetooth_devices` และ `scan_any_bluetooth_devices_sync` ใน `installer/bluetooth.py`) เพื่อให้เครื่องที่ใช้ตัวรับรุ่นเก่า (`Generic Bluetooth Radio` ที่ไม่รองรับ BLE Central Role) สแกนและแสดงรายการอุปกรณ์ Bluetooth ได้โดยไม่เกิด error
+- อัปเดตหน้าต่าง **Install → เชื่อมต่อ / ตรวจสอบนาฬิกา BLE (Research Mode — Read-only)…** ใน `app/window.py` ให้แสดงทั้งผลสแกน BLE และ Classic Fallback อย่างชัดเจน
+- เพิ่ม `test_classic_fallback_when_ble_unavailable` ใน `tests/test_installer_ble.py` รวมเป็น **33 tests**
+
+### การทดสอบ (Testing — 2026-12-18 14:28 Asia/Bangkok, UTC+7)
+- รัน `ruff check .` ผ่าน 0 errors และ `pytest` ผ่าน 33/33 tests
+
+---
+
+### แก้ไข (2026-12-18 14:16 Asia/Bangkok, UTC+7)
 - แก้ไขปัญหา `Thread is configured for Windows GUI but callbacks are not working` เมื่อสแกน/เชื่อมต่อ BLE จากหน้าต่าง PySide6 โดยย้าย `scan_ble_devices_sync` และ `inspect_ble_device_gatt_sync` ใน `installer/bluetooth.py` ไปรันบน worker thread แยกจาก COM STA thread หลัก
 - เพิ่ม `test_run_in_worker_thread_executes_off_main_thread` ใน `tests/test_installer_ble.py` รวมเป็น **32 tests**
 

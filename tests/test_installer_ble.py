@@ -4,6 +4,7 @@ import pytest
 
 from installer import (
     XIAOMI_COMPANY_ID,
+    DiscoveredWatchDevice,
     GattInspectionResult,
     InstallerMode,
     TransferBlockedError,
@@ -13,6 +14,7 @@ from installer import (
     get_installer_status,
     get_pairing_readiness,
     is_bleak_available,
+    scan_any_bluetooth_devices_sync,
 )
 from installer.bluetooth import _run_in_worker_thread
 
@@ -82,3 +84,30 @@ def test_run_in_worker_thread_executes_off_main_thread() -> None:
 
     worker_ident = _run_in_worker_thread(_probe())
     assert worker_ident != main_ident
+
+
+def test_classic_fallback_when_ble_unavailable(monkeypatch: pytest.MonkeyPatch) -> None:
+    import installer.bluetooth as bth_mod
+
+    def _fail_ble(timeout_sec: float = 4.0):  # noqa: ANN202
+        raise RuntimeError("NO_BLE_CENTRAL_ROLE")
+
+    sample = [
+        DiscoveredWatchDevice(
+            name="Redmi Watch 5 Lite",
+            address="AA:BB:CC:DD:EE:01",
+            is_xiaomi_candidate=True,
+            match_reason="Device Name Match",
+            transport="classic",
+            paired=True,
+        )
+    ]
+    monkeypatch.setattr(bth_mod, "is_bleak_available", lambda: True)
+    monkeypatch.setattr(bth_mod, "scan_ble_devices_sync", _fail_ble)
+    monkeypatch.setattr(bth_mod, "scan_classic_bluetooth_devices", lambda **_kw: sample)
+
+    mode, devices, notes = scan_any_bluetooth_devices_sync(timeout_sec=1.0)
+    assert mode == "classic_fallback"
+    assert len(devices) == 1
+    assert devices[0].transport == "classic"
+    assert any("Classic fallback active" in n for n in notes)

@@ -8,7 +8,7 @@ from collections.abc import Coroutine
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import TypeVar
+from typing import Literal, TypeVar
 
 _T = TypeVar("_T")
 
@@ -47,7 +47,7 @@ class InstallerStatus:
 
 @dataclass(frozen=True)
 class DiscoveredWatchDevice:
-    """Read-only BLE advertisement summary from discovery."""
+    """Read-only Bluetooth (BLE or Classic) discovery summary."""
 
     name: str
     address: str
@@ -55,6 +55,9 @@ class DiscoveredWatchDevice:
     is_xiaomi_candidate: bool = False
     match_reason: str = ""
     service_uuids: list[str] = field(default_factory=list)
+    transport: Literal["ble", "classic"] = "ble"
+    connected: bool = False
+    paired: bool = False
 
 
 @dataclass(frozen=True)
@@ -110,8 +113,11 @@ def classify_ble_device(
     rssi: int | None = None,
     service_uuids: list[str] | None = None,
     manufacturer_ids: set[int] | None = None,
+    transport: Literal["ble", "classic"] = "ble",
+    connected: bool = False,
+    paired: bool = False,
 ) -> DiscoveredWatchDevice:
-    """Classify a BLE advertisement as a Xiaomi/Redmi wearable candidate (read-only)."""
+    """Classify a Bluetooth device as a Xiaomi/Redmi wearable candidate (read-only)."""
     clean_name = (name or "").strip() or "(Unknown)"
     lowered = clean_name.lower()
     uuids = [u.lower() for u in (service_uuids or [])]
@@ -132,6 +138,9 @@ def classify_ble_device(
         is_xiaomi_candidate=bool(reasons),
         match_reason=", ".join(reasons),
         service_uuids=uuids,
+        transport=transport,
+        connected=connected,
+        paired=paired,
     )
 
 
@@ -178,6 +187,128 @@ def _run_in_worker_thread(coro: Coroutine[object, object, _T]) -> _T:
 def scan_ble_devices_sync(timeout_sec: float = 5.0) -> list[DiscoveredWatchDevice]:
     """Synchronous wrapper around `scan_ble_devices` safe from a Qt GUI thread."""
     return _run_in_worker_thread(scan_ble_devices(timeout_sec=timeout_sec))
+
+
+def scan_classic_bluetooth_devices(
+    *,
+    issue_inquiry: bool = True,
+    timeout_multiplier: int = 2,
+) -> list[DiscoveredWatchDevice]:
+    """Discover paired/nearby Bluetooth Classic (BR/EDR) devices on Windows.
+
+    Uses `bthprops.cpl` (`BluetoothFindFirstDevice`) so older `Generic Bluetooth Radio`
+    adapters without BLE Central Role can still list Bluetooth devices.
+    """
+    import sys
+
+    if sys.platform != "win32":
+        return []
+
+    import ctypes
+    from ctypes import wintypes
+
+    class _BluetoothSearchParams(ctypes.Structure):
+        _fields_ = [
+            ("dwSize", wintypes.DWORD),
+            ("fReturnAuthenticated", wintypes.BOOL),
+            ("fReturnRemembered", wintypes.BOOL),
+            ("fReturnUnknown", wintypes.BOOL),
+            ("fReturnConnected", wintypes.BOOL),
+            ("fIssueInquiry", wintypes.BOOL),
+            ("cTimeoutMultiplier", ctypes.c_ubyte),
+            ("hRadio", wintypes.HANDLE),
+        ]
+
+    class _BluetoothAddress(ctypes.Union):
+        _fields_ = [("ullLong", ctypes.c_uint64), ("rgBytes", ctypes.c_ubyte * 6)]
+
+    class _SystemTime(ctypes.Structure):
+        _fields_ = [
+            ("wYear", wintypes.WORD),
+            ("wMonth", wintypes.WORD),
+            ("wDayOfWeek", wintypes.WORD),
+            ("wDay", wintypes.WORD),
+            ("wHour", wintypes.WORD),
+            ("wMinute", wintypes.WORD),
+            ("wSecond", wintypes.WORD),
+            ("wMilliseconds", wintypes.WORD),
+        ]
+
+    class _BluetoothDeviceInfo(ctypes.Structure):
+        _fields_ = [
+            ("dwSize", wintypes.DWORD),
+            ("Address", _BluetoothAddress),
+            ("ulClassofDevice", wintypes.ULONG),
+            ("fConnected", wintypes.BOOL),
+            ("fRemembered", wintypes.BOOL),
+            ("fAuthenticated", wintypes.BOOL),
+            ("stLastSeen", _SystemTime),
+            ("stLastUsed", _SystemTime),
+            ("szName", wintypes.WCHAR * 248),
+        ]
+
+    try:
+        bth = ctypes.WinDLL("bthprops.cpl")
+    except OSError:
+        return []
+
+    params = _BluetoothSearchParams(
+        dwSize=ctypes.sizeof(_BluetoothSearchParams),
+        fReturnAuthenticated=True,
+        fReturnRemembered=True,
+        fReturnUnknown=True,
+        fReturnConnected=True,
+        fIssueInquiry=issue_inquiry,
+        cTimeoutMultiplier=max(1, min(10, int(timeout_multiplier))),
+        hRadio=None,
+    )
+    info = _BluetoothDeviceInfo(dwSize=ctypes.sizeof(_BluetoothDeviceInfo))
+    handle = bth.BluetoothFindFirstDevice(ctypes.byref(params), ctypes.byref(info))
+    if not handle:
+        return []
+
+    results: list[DiscoveredWatchDevice] = []
+    try:
+        while True:
+            addr = ":".join(f"{b:02X}" for b in reversed(info.Address.rgBytes))
+            results.append(
+                classify_ble_device(
+                    name=info.szName,
+                    address=addr,
+                    transport="classic",
+                    connected=bool(info.fConnected),
+                    paired=bool(info.fRemembered or info.fAuthenticated),
+                )
+            )
+            if not bth.BluetoothFindNextDevice(handle, ctypes.byref(info)):
+                break
+    finally:
+        bth.BluetoothFindDeviceClose(handle)
+
+    results.sort(key=lambda d: (not d.is_xiaomi_candidate, not d.connected, d.name))
+    return results
+
+
+def scan_any_bluetooth_devices_sync(
+    timeout_sec: float = 4.0,
+) -> tuple[Literal["ble", "classic_fallback"], list[DiscoveredWatchDevice], list[str]]:
+    """Scan BLE first; automatically fall back to Bluetooth Classic on older adapters."""
+    notes: list[str] = []
+    if is_bleak_available():
+        try:
+            devices = scan_ble_devices_sync(timeout_sec=timeout_sec)
+            return "ble", devices, notes
+        except Exception as exc:  # noqa: BLE001
+            notes.append(f"BLE scan unavailable ({exc}); falling back to Bluetooth Classic.")
+    else:
+        notes.append("bleak is not installed; using Bluetooth Classic discovery.")
+
+    classic_devices = scan_classic_bluetooth_devices(issue_inquiry=True, timeout_multiplier=2)
+    notes.append(
+        "Classic fallback active (Generic Bluetooth Radio / BR/EDR). "
+        "Note: Redmi Watch 5 Lite GATT/Protobuf requires a BLE 4.0+ adapter."
+    )
+    return "classic_fallback", classic_devices, notes
 
 
 def decode_standard_characteristic(uuid: str, raw: bytes) -> tuple[str, str] | None:

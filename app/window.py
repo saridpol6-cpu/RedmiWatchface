@@ -54,7 +54,7 @@ from installer.bluetooth import (
     get_installer_status,
     inspect_ble_device_gatt_sync,
     is_bleak_available,
-    scan_ble_devices_sync,
+    scan_any_bluetooth_devices_sync,
 )
 from installer.pairing import get_pairing_readiness
 from project.schema import LayerType
@@ -869,24 +869,14 @@ class MainWindow(QMainWindow):
         )
 
     def action_scan_ble(self) -> None:
-        if not is_bleak_available():
-            QMessageBox.information(
-                self,
-                "เชื่อมต่ออุปกรณ์ BLE (Research Mode)",
-                "ยังไม่ได้ติดตั้งไลบรารีเสริม 'bleak'\n\n"
-                "หากต้องการเปิดใช้งานตัวสแกน/เชื่อมต่อ BLE แบบ Read-only บน Windows ให้รัน:\n"
-                "  .\\.venv\\Scripts\\python.exe -m pip install -e \".[ble]\"",
-            )
-            return
-
         dlg = QDialog(self)
-        dlg.setWindowTitle("เชื่อมต่อและตรวจสอบนาฬิกา BLE (Read-only Research Mode)")
-        dlg.resize(720, 520)
+        dlg.setWindowTitle("เชื่อมต่อและตรวจสอบนาฬิกา Bluetooth (BLE / Classic Research Mode)")
+        dlg.resize(740, 540)
         layout = QVBoxLayout(dlg)
 
         top_bar = QHBoxLayout()
-        btn_scan = QPushButton("สแกนหาอุปกรณ์ BLE")
-        btn_connect = QPushButton("เชื่อมต่อและอ่านข้อมูล (Read-only GATT)")
+        btn_scan = QPushButton("สแกนหาอุปกรณ์ Bluetooth (BLE / Classic)")
+        btn_connect = QPushButton("เชื่อมต่อและอ่านข้อมูล (Read-only)")
         btn_connect.setEnabled(False)
         top_bar.addWidget(btn_scan)
         top_bar.addWidget(btn_connect)
@@ -897,8 +887,9 @@ class MainWindow(QMainWindow):
         output = QPlainTextEdit()
         output.setReadOnly(True)
         output.setPlainText(
-            "กด 'สแกนหาอุปกรณ์ BLE' เพื่อค้นหา Redmi Watch 5 Lite รอบตัวเครื่อง\n"
-            "(โหมดนี้เชื่อมต่อแบบ Read-only เพื่ออ่านรุ่น/Firmware และ GATT Services เท่านั้น)"
+            "กด 'สแกนหาอุปกรณ์ Bluetooth (BLE / Classic)' เพื่อค้นหานาฬิการอบตัวเครื่อง\n"
+            "• หากตัวรับรองรับ BLE 4.0+ จะสแกน BLE และอ่าน GATT Services\n"
+            "• หากเป็น Bluetooth รุ่นเก่า (Generic Bluetooth Radio) จะสลับเป็น Classic Discovery ให้อัตโนมัติ"
         )
         layout.addWidget(device_list, 1)
         layout.addWidget(output, 2)
@@ -911,39 +902,66 @@ class MainWindow(QMainWindow):
         def _do_scan() -> None:
             device_list.clear()
             btn_connect.setEnabled(False)
-            output.setPlainText("กำลังสแกนอุปกรณ์ BLE (4 วินาที)…")
+            output.setPlainText("กำลังสแกนอุปกรณ์ Bluetooth (BLE + Classic fallback)…")
             dlg.repaint()
-            try:
-                devices = scan_ble_devices_sync(timeout_sec=4.0)
-            except Exception as exc:  # noqa: BLE001
-                output.setPlainText(f"สแกน BLE ไม่สำเร็จ: {exc}")
-                return
+            mode_used, devices, notes = scan_any_bluetooth_devices_sync(timeout_sec=4.0)
+            note_block = ("\n".join(notes) + "\n\n") if notes else ""
             if not devices:
                 output.setPlainText(
-                    "ไม่พบอุปกรณ์ BLE ในบริเวณใกล้เคียง "
-                    "(ตรวจสอบว่าเปิด Bluetooth บน PC และนาฬิกาอยู่ใกล้)"
+                    note_block
+                    + "ไม่พบอุปกรณ์ Bluetooth ในบริเวณใกล้เคียง\n"
+                    "(ตรวจสอบว่าเปิด Bluetooth บน PC และจับคู่/เปิดการค้นพบบนนาฬิกาแล้ว)"
                 )
                 return
             for dev in devices:
                 tag = "[Xiaomi Candidate] " if dev.is_xiaomi_candidate else ""
-                item = QListWidgetItem(
-                    f"{tag}{dev.name} | {dev.address} | RSSI={dev.rssi} | {dev.match_reason or '-'}"
+                tr = f"[{dev.transport.upper()}] "
+                extra = (
+                    f"RSSI={dev.rssi}"
+                    if dev.transport == "ble"
+                    else f"paired={dev.paired}, connected={dev.connected}"
                 )
-                item.setData(Qt.ItemDataRole.UserRole, dev.address)
+                item = QListWidgetItem(
+                    f"{tr}{tag}{dev.name} | {dev.address} | {extra} | {dev.match_reason or '-'}"
+                )
+                item.setData(Qt.ItemDataRole.UserRole, dev)
                 device_list.addItem(item)
-            output.setPlainText(f"พบ {len(devices)} อุปกรณ์ — เลือกนาฬิกาแล้วกด 'เชื่อมต่อและอ่านข้อมูล'")
+            output.setPlainText(
+                note_block
+                + f"โหมดที่ใช้: {mode_used} · พบ {len(devices)} อุปกรณ์ — "
+                "เลือกอุปกรณ์แล้วกด 'เชื่อมต่อและอ่านข้อมูล'"
+            )
 
         def _do_connect() -> None:
             item = device_list.currentItem()
             if item is None:
                 return
-            addr = str(item.data(Qt.ItemDataRole.UserRole))
-            output.setPlainText(f"กำลังเชื่อมต่อ {addr} แบบ Read-only…")
+            dev = item.data(Qt.ItemDataRole.UserRole)
+            if dev.transport == "classic":
+                output.setPlainText(
+                    json.dumps(
+                        {
+                            "device": asdict(dev),
+                            "note": (
+                                "อุปกรณ์นี้พบผ่าน Bluetooth Classic (Generic Bluetooth Radio). "
+                                "การอ่าน GATT / Firmware ของ Redmi Watch 5 Lite ต้องใช้ "
+                                "BLE 4.0+ (Microsoft Bluetooth LE Enumerator)."
+                            ),
+                        },
+                        indent=2,
+                        ensure_ascii=False,
+                    )
+                )
+                return
+            if not is_bleak_available():
+                output.setPlainText("ยังไม่ได้ติดตั้ง 'bleak' สำหรับอ่าน GATT")
+                return
+            output.setPlainText(f"กำลังเชื่อมต่อ {dev.address} แบบ Read-only GATT…")
             dlg.repaint()
             try:
-                res = inspect_ble_device_gatt_sync(addr, timeout_sec=10.0)
+                res = inspect_ble_device_gatt_sync(dev.address, timeout_sec=10.0)
             except Exception as exc:  # noqa: BLE001
-                output.setPlainText(f"เชื่อมต่อ {addr} ไม่สำเร็จ: {exc}")
+                output.setPlainText(f"เชื่อมต่อ {dev.address} ไม่สำเร็จ: {exc}")
                 return
             if res.device_info.get("model_number") or res.device_info.get("firmware_revision"):
                 model = res.device_info.get("model_number", "-")
