@@ -1,11 +1,11 @@
 # สถานะการพัฒนาอย่างเป็นทางการ (DEVELOPMENT STATUS)
 
-ปรับปรุงล่าสุด: 2026-12-18 14:28 (Asia/Bangkok, UTC+7)
+ปรับปรุงล่าสุด: 2026-12-18 15:28 (Asia/Bangkok, UTC+7)
 
 - **Repository:** https://github.com/saridpol6-cpu/RedmiWatchface
 - **Branch:** `main`
 - **Base Commit ก่อนจบ Milestone นี้:** `b161a2ec04fb48945890d4db930bda538b4bad8d` (Phase 2 Desktop Editor MVP)
-- **Phase ปัจจุบัน:** **PHASE 3 — Native Compiler (Container & Experimental Encoder เสร็จแล้ว / รอยืนยัน Pixel Bitstream & ทดสอบบนนาฬิกาจริง)**
+- **Phase ปัจจุบัน:** **PHASE 3 — Native Compiler (Software/Codec Complete: `5A A5 34 12` + RLE v1/v2 + Palette/BGRA ผ่าน Round-trip 35/35 tests)** และกำลังวิจัย Phase 4 Bluetooth Installer (Dual-Mode BLE/Classic) — รอทดสอบบน Redmi Watch 5 Lite จริง
 
 ---
 
@@ -31,7 +31,7 @@
 ## 2. คำสั่งทดสอบและผลการทดสอบล่าสุด
 
 - `.\.venv\Scripts\python.exe -m ruff check .` -> **PASS** (`All checks passed!`)
-- `$env:QT_QPA_PLATFORM="offscreen"; .venv\Scripts\python.exe -m pytest` -> **PASS** (`33 passed in 2.25s`, 0 warnings)
+- `$env:QT_QPA_PLATFORM="offscreen"; .venv\Scripts\python.exe -m pytest` -> **PASS** (`35 passed in 3.12s`, 0 warnings)
 
 ---
 

@@ -5,9 +5,23 @@
 ---
 
 ## ยังไม่ออกเวอร์ชัน (Unreleased)
-วันที่ปรับปรุง: 2026-12-18 14:28 (Asia/Bangkok, UTC+7)
+วันที่ปรับปรุง: 2026-12-18 15:28 (Asia/Bangkok, UTC+7)
 
-### เพิ่มใหม่ (Added)
+### เพิ่มใหม่ — ปิดงาน Phase 3 (Software/Codec Complete): Xiaomi 5A A5 34 12 RLE v1/v2 & Palette/BGRA (2026-12-18 15:28 Asia/Bangkok, UTC+7)
+- พัฒนาตัวเข้ารหัส/ถอดรหัสภาพมาตรฐาน `5A A5 34 12` ใน `compiler/compression.py` (`encode_rle_v1`, `decode_rle_v1`, `encode_rle_v2`, `decode_rle_v2`, `encode_image_block`, `decode_image_block`, `encode_preview_block`) อ้างอิงสเปกเปิด MIT `utsabfdahal/band10-toolkit`
+  - รองรับ 8-bit Indexed Palette (`sign = 0x10`, 256×4 BGRA) + RLE v2 (`E0 21 A5 5A`) เมื่อสี <= 256 สี
+  - รองรับ 32-bit True-color BGRA (`sign = 0x00`) + RLE v1 เมื่อสี > 256 สี และถอดรหัส RGB565 (`0x03`) / RGB565A8 (`0x06`)
+- อัปเกรด `compiler/encoder.py` และ `compiler/container.py` ให้เข้ารหัสภาพ Widget และ Preview `244×298` ด้วย RLE v1/v2 พร้อมทดสอบ Round-trip ระดับพิกเซลใน `tests/test_compiler_phase3.py` (รวมเป็น **35 tests**)
+
+### การทดสอบ (Testing — 2026-12-18 15:28 Asia/Bangkok, UTC+7)
+- รัน `ruff check .` ผ่าน 0 errors และ `pytest` ผ่าน 35/35 tests (0 warnings)
+
+### ข้อจำกัดที่ทราบ (Known Limitations)
+- คงสถานะ `flash_ready=False` จนกว่าจะได้ทดสอบเปิดและติดตั้งไฟล์ `.bin` บนเครื่อง **Redmi Watch 5 Lite** จริง
+
+---
+
+### เพิ่มใหม่ (2026-12-18 14:28 Asia/Bangkok, UTC+7)
 - เพิ่มระบบค้นหา **Bluetooth Classic (BR/EDR)** ผ่าน `bthprops.cpl` (`scan_classic_bluetooth_devices` และ `scan_any_bluetooth_devices_sync` ใน `installer/bluetooth.py`) เพื่อให้เครื่องที่ใช้ตัวรับรุ่นเก่า (`Generic Bluetooth Radio` ที่ไม่รองรับ BLE Central Role) สแกนและแสดงรายการอุปกรณ์ Bluetooth ได้โดยไม่เกิด error
 - อัปเดตหน้าต่าง **Install → เชื่อมต่อ / ตรวจสอบนาฬิกา BLE (Research Mode — Read-only)…** ใน `app/window.py` ให้แสดงทั้งผลสแกน BLE และ Classic Fallback อย่างชัดเจน
 - เพิ่ม `test_classic_fallback_when_ble_unavailable` ใน `tests/test_installer_ble.py` รวมเป็น **33 tests**

@@ -1,11 +1,11 @@
 # บันทึกส่งต่องานระหว่างโมเดล AI (AI HANDOFF)
 
-- **วันที่และเวลาจริง:** 2026-12-18 14:28 (Asia/Bangkok, UTC+7)
+- **วันที่และเวลาจริง:** 2026-12-18 15:28 (Asia/Bangkok, UTC+7)
 - **โมเดลที่ใช้ใน Session นี้:** Gemini 4 Hydrogen (Medium) (ต่อยอดจาก Phase 2 ของ Gemini 4 Carbon)
 - **Repository:** https://github.com/saridpol6-cpu/RedmiWatchface
 - **Branch:** `main`
 - **Base Commit ก่อนจบ Session นี้:** `b161a2ec04fb48945890d4db930bda538b4bad8d`
-- **Phase / Milestone ปัจจุบัน:** **Phase 3 — Native Compiler (Container Verified / Pixel Bitstream Experimental)**
+- **Phase / Milestone ปัจจุบัน:** **Phase 3 — Native Compiler (Software/Codec Complete, 35/35 tests PASS)** + Phase 4 Dual-Mode BLE/Classic Research
 
 ---
 
@@ -15,7 +15,7 @@
 - ถอดโครงสร้าง Container `5A A5 34 12` (172-byte File Header, Watchface ID/Name, 84-byte Screen Header, Widget Table `0x0100`, พิกัด `(x, y)` และ 12-byte Preview Header `0x00000C28` ขนาด `244×298`) และอัปเดต `docs/BINARY_FORMAT_SPEC.md` + `docs/BINARY_RESEARCH_CHECKLIST.md`
 - สร้าง `compiler/container.py`, `compiler/compression.py`, `compiler/encoder.py` และอัปเกรด `compiler/parser.py` + `compiler/verifier.py` ให้ Parse และ Verify ไฟล์ `5A A5 34 12` จริงได้
 - เชื่อมเมนู Compile Experimental Container เข้ากับ `app/window.py`
-- เพิ่มระบบ **Bluetooth Classic Fallback** (`scan_classic_bluetooth_devices` ผ่าน `bthprops.cpl` และ `scan_any_bluetooth_devices_sync`) ใน `installer/bluetooth.py` + `app/window.py` เพื่อให้ตัวรับ Bluetooth รุ่นเก่า (`Generic Bluetooth Radio` / ไม่มี `BLE Central Role`) สแกนอุปกรณ์ที่จับคู่/ใกล้เคียงได้โดยไม่ crash พร้อมแจ้งข้อจำกัดเรื่อง BLE GATT อย่างชัดเจน
+- ปิดงาน **Phase 3 Software/Codec** ใน `compiler/compression.py` (`encode_rle_v1/v2`, `decode_rle_v1/v2`, `encode_image_block`, `decode_image_block`) ตามสเปกเปิด MIT `band10-toolkit` พร้อมทดสอบ Pixel-Exact Round-trip ทั้ง Palette `0x10` (RLE v2) และ True-color BGRA `0x00` (RLE v1) ใน `tests/test_compiler_phase3.py` (รวมเป็น 35 tests ผ่านทั้งหมด)
 - เพิ่ม `tests/test_compiler_phase3.py` และรัน `ruff check .` + `pytest` ผ่าน 27/27 tests (0 warnings)
 
 ## 2. ไฟล์ที่สร้าง/แก้ไข
@@ -29,7 +29,7 @@
 | คำสั่ง | ผลลัพธ์ | รายละเอียด |
 | :--- | :--- | :--- |
 | `.venv\Scripts\python.exe -m ruff check .` | **PASS** | `All checks passed!` |
-| `$env:QT_QPA_PLATFORM="offscreen"; .venv\Scripts\python.exe -m pytest` | **PASS** | `33 passed in 2.25s` (0 warnings) |
+| `$env:QT_QPA_PLATFORM="offscreen"; .venv\Scripts\python.exe -m pytest` | **PASS** | `35 passed in 3.12s` (0 warnings) |
 
 ## 4. ข้อตกลงทางเทคนิคที่ต้องรักษา
 

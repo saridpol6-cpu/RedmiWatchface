@@ -16,7 +16,7 @@ import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-from compiler.compression import encode_image_frame, encode_preview_block
+from compiler.compression import encode_image_block, encode_preview_block
 from compiler.container import build_xiaomi_container
 from compiler.parser import inspect_binary_bytes
 from compiler.verifier import BinaryVerificationResult, verify_binary_report
@@ -83,7 +83,7 @@ def compile_project_bytes(
         if not layer.visible:
             continue
         tile = render_layer_tile(layer, ctx)
-        frame_bytes = encode_image_frame(tile)
+        frame_bytes = encode_image_block(tile, compress=True)
         elem_id = 0x02000000 + idx
         widgets.append((elem_id, max(0, layer.x), max(0, layer.y), frame_bytes))
         binding_code = LAYER_BINDING_CODES.get(layer.type)

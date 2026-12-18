@@ -1,6 +1,6 @@
 # แผนการพัฒนาโครงการ (PROJECT PLAN) — REDMI WATCH FACE STUDIO
 
-ปรับปรุงล่าสุด: 2026-12-18 14:06 (Asia/Bangkok, UTC+7)
+ปรับปรุงล่าสุด: 2026-12-18 15:28 (Asia/Bangkok, UTC+7)
 
 ## ภาพรวมโครงการ
 
@@ -38,15 +38,14 @@
 - [x] Preview Engine (`renderer/engine.py`, `renderer/preview.py` — เรนเดอร์ 410 × 502 จริงสำหรับ Active Mode และ AOD Mode พร้อมตัวจำลองเวลา/แบตเตอรี่/ก้าว/แคลอรี่/ชีพจร และส่งออก PNG)
 - [x] Undo/Redo (`designer/document.py`), Autosave (`designer/autosave.py`) และชุดทดสอบอัตโนมัติรวม 22 tests ผ่านทั้งหมด
 
-### PHASE 3 — Native Compiler (กำลังดำเนินการ — Container & Experimental Encoder เสร็จแล้ว)
+### PHASE 3 — Native Compiler (Software/Codec เสร็จสมบูรณ์ — รอทดสอบบนอุปกรณ์จริง)
 **เป้าหมาย:** พัฒนา Native Watch Face Compiler ของโครงการเองที่สร้าง `.bin` ได้โดยไม่พึ่งเครื่องมือภายนอก
 
-- [x] Container Parser & Builder (`compiler/container.py` — `5A A5 34 12` Layout ยืนยันบน `CleanFace.face` และ `CleanFaceKms.face`)
-- [x] Image Quantization, Palette Packing & Experimental Encoder (`compiler/compression.py`, `compiler/encoder.py`)
-- [x] Binary Validator & Round-trip Verification (`compile -> inspect -> verify` ใน `tests/test_compiler_phase3.py`)
+- [x] Container Parser & Builder (`compiler/container.py` — `5A A5 34 12` Layout + ตาราง `0x07`)
+- [x] Image Encoding & RLE v1/v2 Compression Engine (`compiler/compression.py` — Palette `0x10` + RLE v2, BGRA `0x00` + RLE v1, RGB565/RGB565A8 decode ตามสเปกเปิด MIT)
+- [x] Binary Validator & Pixel-Exact Round-trip Verification (`compile -> parse -> decode_image_block -> verify` ใน `tests/test_compiler_phase3.py`)
 - [x] เชื่อมเมนู **Compile → ส่งออก Container 5A A5 34 12 (.bin/.face) [Experimental]** เข้ากับ Desktop Editor
-- [ ] ถอดรหัสและยืนยันสตรีมบีบอัดพิกเซล `0x43 0x08` (`bd f7 00 8c ...`) แบบ Byte-for-byte
-- [ ] ทดสอบแฟลชและแสดงผลบน Redmi Watch 5 Lite จริง (ต้องผ่านการยืนยัน codec ก่อน)
+- [ ] ทดสอบแฟลชและแสดงผลบน Redmi Watch 5 Lite จริง (ต้องใช้เครื่องจริงของเจ้าของโครงการ)
 
 ### PHASE 4 — Bluetooth Installer (กำลังดำเนินการ — Research Scanner & Guardrails เสร็จแล้ว)
 **เป้าหมาย:** วิจัยและพัฒนาช่องทางติดตั้งอิสระผ่าน BLE (Xiaomi Protobuf) เฉพาะวิธีที่ได้รับอนุญาตและพิสูจน์แล้ว

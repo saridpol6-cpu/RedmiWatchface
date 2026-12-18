@@ -14,7 +14,9 @@ from __future__ import annotations
 import struct
 from dataclasses import dataclass, field
 
-from compiler.compression import PREVIEW_HEIGHT, PREVIEW_MAGIC_FLAGS, PREVIEW_WIDTH
+from compiler.compression import PREVIEW_HEIGHT, PREVIEW_WIDTH
+
+PREVIEW_MAGIC_FLAGS = 0x00000C28
 
 XIAOMI_RTOS_MAGIC = b"\x5a\xa5\x34\x12"
 FILE_HEADER_SIZE = 172  # 0x00AC

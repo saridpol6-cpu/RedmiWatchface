@@ -1,22 +1,28 @@
-"""Tests for Phase 3 Xiaomi RTOS (5A A5 34 12) container, compression, and encoder."""
+"""Tests for Phase 3 Xiaomi RTOS (5A A5 34 12) container, RLE v1/v2, and encoder."""
 
 from pathlib import Path
 
 from PIL import Image
 
 from compiler import (
+    COMPRESSED_IMAGE_MAGIC,
     PREVIEW_HEIGHT,
     PREVIEW_WIDTH,
+    SIGN_BGRA,
+    SIGN_PALETTE,
     XIAOMI_RTOS_MAGIC,
     build_xiaomi_container,
     compile_project_to_bin,
+    decode_image_block,
+    decode_rle_v1,
+    decode_rle_v2,
+    encode_image_block,
     encode_preview_block,
+    encode_rle_v1,
+    encode_rle_v2,
     inspect_binary_bytes,
     inspect_binary_file,
     parse_xiaomi_container,
-    quantize_rgba_to_palette,
-    rle_decode_indices,
-    rle_encode_indices,
     verify_binary_report,
 )
 from project.loader import load_project
@@ -24,19 +30,46 @@ from project.loader import load_project
 TEMPLATE_PATH = Path(__file__).resolve().parents[1] / "templates" / "default_digital_410x502.rwfs"
 
 
-def test_rle_and_palette_round_trip() -> None:
+def test_rle_v2_palette_image_pixel_exact_round_trip() -> None:
     img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     for x in range(4, 12):
         for y in range(4, 12):
             img.putpixel((x, y), (34, 211, 238, 255))
 
-    palette, indices = quantize_rgba_to_palette(img)
-    assert 2 <= len(palette) <= 254
-    assert len(indices) == 256
+    block = encode_image_block(img, compress=True)
+    assert block[0] == SIGN_PALETTE
+    assert block[12:16] == COMPRESSED_IMAGE_MAGIC
 
-    encoded = rle_encode_indices(indices)
-    decoded = rle_decode_indices(encoded, expected_pixels=256)
-    assert decoded == indices
+    decoded, consumed = decode_image_block(block)
+    assert consumed == len(block)
+    assert decoded.size == (16, 16)
+    assert decoded.tobytes() == img.tobytes()
+
+
+def test_rle_v1_bgra_truecolor_image_pixel_exact_round_trip() -> None:
+    # > 256 unique colours forces 32-bit BGRA + RLE v1
+    img = Image.new("RGBA", (20, 20))
+    for y in range(20):
+        for x in range(20):
+            img.putpixel((x, y), ((x * 12) % 256, (y * 12) % 256, (x + y) * 6 % 256, 255))
+
+    block = encode_image_block(img, compress=True)
+    assert block[0] == SIGN_BGRA
+    assert block[12:16] == COMPRESSED_IMAGE_MAGIC
+
+    decoded, consumed = decode_image_block(block)
+    assert consumed == len(block)
+    assert decoded.tobytes() == img.tobytes()
+
+
+def test_rle_v1_and_v2_raw_streams() -> None:
+    raw_v1 = b"\x01\x02\x03\x04" * 5 + b"\xaa\xbb\xcc\xdd"
+    enc_v1 = encode_rle_v1(raw_v1, 4)
+    assert decode_rle_v1(enc_v1, len(raw_v1), 4) == raw_v1
+
+    raw_v2 = bytes([0] * 10 + [1, 2, 3, 4] + [7] * 5)
+    enc_v2 = encode_rle_v2(raw_v2)
+    assert decode_rle_v2(enc_v2, len(raw_v2)) == raw_v2
 
 
 def test_xiaomi_container_build_and_parse_round_trip() -> None:
@@ -64,6 +97,10 @@ def test_xiaomi_container_build_and_parse_round_trip() -> None:
     assert summary.preview.height == PREVIEW_HEIGHT
     assert summary.preview.offset + 12 + summary.preview.data_size == len(raw)
 
+    # Preview block inside the compiled container must also decode cleanly
+    decoded_preview, _ = decode_image_block(raw, summary.preview.offset)
+    assert decoded_preview.size == (PREVIEW_WIDTH, PREVIEW_HEIGHT)
+
 
 def test_compile_starter_template_round_trip(tmp_path: Path) -> None:
     project = load_project(TEMPLATE_PATH)
@@ -75,7 +112,7 @@ def test_compile_starter_template_round_trip(tmp_path: Path) -> None:
     assert result.widget_count == 3
     assert result.verification.structural_valid is True
     assert result.verification.errors == []
-    # Must remain experimental / not flash_ready until hardware-verified
+    # Remains not flash_ready until verified on a physical Redmi Watch 5 Lite
     assert result.experimental is True
     assert result.verification.flash_ready is False
 
@@ -85,6 +122,11 @@ def test_compile_starter_template_round_trip(tmp_path: Path) -> None:
     assert inspected.xiaomi_container.watchface_name == "Starter Digital 410x502"
     assert len(inspected.xiaomi_container.value_descriptors) == 3
     assert inspected.xiaomi_container.value_descriptors[0].binding_code == 0x14011108
+
+    # Verify embedded preview decodes back to 244x298 RGBA
+    raw = out_bin.read_bytes()
+    preview_img, _ = decode_image_block(raw, inspected.xiaomi_container.preview.offset)  # type: ignore[union-attr]
+    assert preview_img.size == (PREVIEW_WIDTH, PREVIEW_HEIGHT)
 
 
 def test_verifier_catches_truncated_xiaomi_preview() -> None:
