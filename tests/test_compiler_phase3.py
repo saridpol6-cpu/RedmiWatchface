@@ -83,6 +83,8 @@ def test_compile_starter_template_round_trip(tmp_path: Path) -> None:
     assert inspected.detected_format == "xiaomi_rtos_candidate"
     assert inspected.xiaomi_container is not None
     assert inspected.xiaomi_container.watchface_name == "Starter Digital 410x502"
+    assert len(inspected.xiaomi_container.value_descriptors) == 3
+    assert inspected.xiaomi_container.value_descriptors[0].binding_code == 0x14011108
 
 
 def test_verifier_catches_truncated_xiaomi_preview() -> None:

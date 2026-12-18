@@ -5,9 +5,19 @@
 ---
 
 ## ยังไม่ออกเวอร์ชัน (Unreleased)
-วันที่ปรับปรุง: 2026-12-18 13:39 (Asia/Bangkok, UTC+7)
+วันที่ปรับปรุง: 2026-12-18 14:00 (Asia/Bangkok, UTC+7)
 
 ### เพิ่มใหม่ (Added)
+- อัปเกรด `compiler/container.py` (`XiaomiValueDescriptor`) และ `compiler/encoder.py` (`LAYER_BINDING_CODES`) ให้สร้างและอ่านตาราง Data-Bound Widget Descriptors (`0x07` Table) ตามรหัสจริงที่พบใน `CleanFace.face` (`0x14011108`, `0x10011218`, `0x10014108`, `0x10012108`, `0x10012308`, `0x20004108`)
+- เพิ่มเทมเพลตหน้าปัดสไตล์ Bento Grid [templates/bento_health_410x502.rwfs](templates/bento_health_410x502.rwfs) (14 เลเยอร์ + AOD) พร้อมทดสอบ schema/validation
+
+### การทดสอบ (Testing — 2026-12-18 14:00 Asia/Bangkok, UTC+7)
+- ทดสอบ `parse_xiaomi_container` บน `CleanFace.face` อ่าน `value_descriptors` ได้ครบทั้ง 11 รายการ
+- รัน `ruff check .` ผ่าน 0 errors และ `pytest` ผ่าน 28/28 tests
+
+---
+
+### เพิ่มใหม่ (2026-12-18 13:39 Asia/Bangkok, UTC+7)
 - เพิ่มไฟล์ `run_studio.bat` ที่ root ของโครงการสำหรับเปิดโปรแกรมบน Windows ด้วยการดับเบิลคลิก หรือลากไฟล์ `.rwfs` มาวางบนไฟล์ `.bat` (รองรับอาร์กิวเมนต์ `--blank` และพาธไฟล์โปรเจกต์)
 
 ### การทดสอบ (Testing — 2026-12-18 13:39 Asia/Bangkok, UTC+7)

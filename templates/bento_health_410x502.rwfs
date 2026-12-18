@@ -1,0 +1,317 @@
+{
+  "schema_version": "1.0.0",
+  "device_profile_id": "redmi_watch_5_lite",
+  "metadata": {
+    "name": "Bento Health 410x502",
+    "author": "Redmi Watch Face Studio",
+    "version": "0.1.0",
+    "description": "เทมเพลตหน้าปัดสไตล์ Bento Grid 410x502 (เวลา, วันที่, หัวใจ, ก้าว+แถบความคืบหน้า, แคลอรี่ และแบตเตอรี่ — Data Binding ยังอยู่ในสถานะ Simulated)"
+  },
+  "canvas": {
+    "width": 410,
+    "height": 502,
+    "background_color": "#000000",
+    "grid_size": 10,
+    "show_safe_area": true
+  },
+  "layers": [
+    {
+      "id": "card_clock",
+      "name": "Clock Card",
+      "type": "shape",
+      "x": 20,
+      "y": 24,
+      "width": 165,
+      "height": 300,
+      "z_index": 10,
+      "color": "#18181B",
+      "properties": {
+        "shape": "rounded_rectangle",
+        "fill": true,
+        "corner_radius": 24
+      }
+    },
+    {
+      "id": "card_hr",
+      "name": "Heart Rate Card",
+      "type": "shape",
+      "x": 195,
+      "y": 114,
+      "width": 195,
+      "height": 160,
+      "z_index": 10,
+      "color": "#F43F5E",
+      "properties": {
+        "shape": "rounded_rectangle",
+        "fill": true,
+        "corner_radius": 24
+      }
+    },
+    {
+      "id": "card_steps",
+      "name": "Steps Card",
+      "type": "shape",
+      "x": 20,
+      "y": 334,
+      "width": 165,
+      "height": 144,
+      "z_index": 10,
+      "color": "#3B82F6",
+      "properties": {
+        "shape": "rounded_rectangle",
+        "fill": true,
+        "corner_radius": 24
+      }
+    },
+    {
+      "id": "card_cal",
+      "name": "Calories Card",
+      "type": "shape",
+      "x": 195,
+      "y": 284,
+      "width": 92,
+      "height": 194,
+      "z_index": 10,
+      "color": "#A855F7",
+      "properties": {
+        "shape": "rounded_rectangle",
+        "fill": true,
+        "corner_radius": 24
+      }
+    },
+    {
+      "id": "card_batt",
+      "name": "Battery Card",
+      "type": "shape",
+      "x": 298,
+      "y": 284,
+      "width": 92,
+      "height": 194,
+      "z_index": 10,
+      "color": "#10B981",
+      "properties": {
+        "shape": "rounded_rectangle",
+        "fill": true,
+        "corner_radius": 24
+      }
+    },
+    {
+      "id": "clock_hour",
+      "name": "Hour",
+      "type": "digital_clock",
+      "x": 28,
+      "y": 38,
+      "width": 150,
+      "height": 105,
+      "z_index": 20,
+      "color": "#FFFFFF",
+      "binding": {
+        "source": "time.hhmm",
+        "format_pattern": "HH",
+        "status": "simulated"
+      },
+      "properties": {
+        "font_size": 96,
+        "alignment": "center",
+        "bold": true
+      }
+    },
+    {
+      "id": "clock_min",
+      "name": "Minute",
+      "type": "digital_clock",
+      "x": 28,
+      "y": 148,
+      "width": 150,
+      "height": 105,
+      "z_index": 20,
+      "color": "#FFFFFF",
+      "binding": {
+        "source": "time.hhmm",
+        "format_pattern": "mm",
+        "status": "simulated"
+      },
+      "properties": {
+        "font_size": 96,
+        "alignment": "center",
+        "bold": true
+      }
+    },
+    {
+      "id": "date_label",
+      "name": "Date",
+      "type": "date",
+      "x": 28,
+      "y": 268,
+      "width": 150,
+      "height": 36,
+      "z_index": 20,
+      "color": "#E4E4E7",
+      "binding": {
+        "source": "date.short",
+        "format_pattern": "MM-dd",
+        "status": "simulated"
+      },
+      "properties": {
+        "font_size": 28,
+        "alignment": "center"
+      }
+    },
+    {
+      "id": "hr_value",
+      "name": "Heart Rate",
+      "type": "heart_rate",
+      "x": 205,
+      "y": 154,
+      "width": 175,
+      "height": 70,
+      "z_index": 20,
+      "color": "#FFFFFF",
+      "binding": {
+        "source": "heart_rate.bpm",
+        "format_pattern": "{} bpm",
+        "status": "simulated"
+      },
+      "properties": {
+        "font_size": 34,
+        "alignment": "center",
+        "bold": true
+      }
+    },
+    {
+      "id": "steps_value",
+      "name": "Steps",
+      "type": "steps",
+      "x": 28,
+      "y": 356,
+      "width": 150,
+      "height": 48,
+      "z_index": 20,
+      "color": "#FFFFFF",
+      "binding": {
+        "source": "steps.count",
+        "format_pattern": "{} step",
+        "status": "simulated"
+      },
+      "properties": {
+        "font_size": 24,
+        "alignment": "center",
+        "bold": true
+      }
+    },
+    {
+      "id": "steps_bar",
+      "name": "Steps Bar",
+      "type": "progress",
+      "x": 36,
+      "y": 424,
+      "width": 134,
+      "height": 20,
+      "z_index": 20,
+      "color": "#FFFFFF",
+      "binding": {
+        "source": "steps.progress",
+        "format_pattern": "{}%",
+        "status": "simulated"
+      },
+      "properties": {
+        "style": "bar",
+        "stroke_width": 8,
+        "track_color": "#1D4ED8"
+      }
+    },
+    {
+      "id": "cal_value",
+      "name": "Calories",
+      "type": "calories",
+      "x": 199,
+      "y": 360,
+      "width": 84,
+      "height": 64,
+      "z_index": 20,
+      "color": "#FFFFFF",
+      "binding": {
+        "source": "calories.kcal",
+        "format_pattern": "{} kcal",
+        "status": "simulated"
+      },
+      "properties": {
+        "font_size": 18,
+        "alignment": "center",
+        "bold": true
+      }
+    },
+    {
+      "id": "batt_ring",
+      "name": "Battery Ring",
+      "type": "progress",
+      "x": 312,
+      "y": 304,
+      "width": 64,
+      "height": 64,
+      "z_index": 20,
+      "color": "#FFFFFF",
+      "binding": {
+        "source": "battery.percent",
+        "format_pattern": "{}%",
+        "status": "simulated"
+      },
+      "properties": {
+        "style": "arc",
+        "stroke_width": 6,
+        "track_color": "#047857"
+      }
+    },
+    {
+      "id": "batt_value",
+      "name": "Battery",
+      "type": "battery",
+      "x": 302,
+      "y": 392,
+      "width": 84,
+      "height": 48,
+      "z_index": 20,
+      "color": "#FFFFFF",
+      "binding": {
+        "source": "battery.percent",
+        "format_pattern": "{}%",
+        "status": "simulated"
+      },
+      "properties": {
+        "font_size": 24,
+        "alignment": "center",
+        "bold": true
+      }
+    }
+  ],
+  "aod": {
+    "enabled": true,
+    "background_color": "#000000",
+    "burn_in_protection": true,
+    "layers": [
+      {
+        "id": "aod_clock",
+        "name": "AOD Clock",
+        "type": "digital_clock",
+        "x": 55,
+        "y": 170,
+        "width": 300,
+        "height": 100,
+        "z_index": 10,
+        "color": "#D4D4D8",
+        "binding": {
+          "source": "time.hhmm",
+          "format_pattern": "HH:mm",
+          "status": "simulated"
+        },
+        "properties": {
+          "font_size": 80,
+          "alignment": "center"
+        }
+      }
+    ]
+  },
+  "images": {},
+  "fonts": {},
+  "preview_image": null
+}

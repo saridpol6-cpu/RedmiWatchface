@@ -1,11 +1,11 @@
 # REDMI WATCH FACE STUDIO
 
-ปรับปรุงล่าสุด: 2026-12-18 13:39 (Asia/Bangkok, UTC+7)
+ปรับปรุงล่าสุด: 2026-12-18 14:00 (Asia/Bangkok, UTC+7)
 
 โปรแกรม Windows Desktop แบบอิสระสำหรับออกแบบ แก้ไข จำลอง ตรวจสอบ สร้างไฟล์ Native Watch Face และวิจัยระบบติดตั้งหน้าปัดสำหรับ **Xiaomi Redmi Watch 5 Lite** โดยพัฒนาสถาปัตยกรรม Editor, Project Format (`.rwfs`), Preview Engine, Native Compiler และ Installer Research ภายในโครงการเอง ไม่พึ่งพา Mi Create หรือ EasyFace เป็น dependency หลัก
 
 - **Repository หลัก:** https://github.com/saridpol6-cpu/RedmiWatchface
-- **สถานะปัจจุบัน:** **Phase 3 — Native Compiler (Container & Experimental Encoder เสร็จแล้ว / รอยืนยัน Pixel Bitstream & ทดสอบบนนาฬิกาจริง)** — ผ่านชุดทดสอบอัตโนมัติ **27/27 tests** และถอดโครงสร้าง Container `5A A5 34 12` จากไฟล์อ้างอิงจริงของ Redmi Watch 5 Lite (`CleanFace.face`, `CleanFaceKms.face`) แล้ว
+- **สถานะปัจจุบัน:** **Phase 3 — Native Compiler (Container & Data-Bound Descriptors ผ่านการทวนสอบ / รอยืนยัน Pixel Bitstream & ทดสอบบนนาฬิกาจริง)** — ผ่านชุดทดสอบอัตโนมัติ **28/28 tests** และถอดโครงสร้าง Container `5A A5 34 12` พร้อมตาราง `0x07` จากไฟล์อ้างอิงจริงของ Redmi Watch 5 Lite (`CleanFace.face`, `CleanFaceKms.face`) แล้ว
 
 ---
 
@@ -36,12 +36,12 @@
   - เรนเดอร์ที่ความละเอียดอุปกรณ์จริง 410 × 502 ด้วย Pillow (WYSIWYG ตรงกับ Canvas), จำลองเวลาจริงหรือกำหนดเวลา/แบตเตอรี่/ก้าว/แคลอรี่/ชีพจรเอง และส่งออกภาพตัวอย่าง PNG
   - นำเข้ารูปภาพ PNG/JPEG/BMP และฟอนต์ TTF/OTF แบบฝัง Base64 Data URI ลงในโปรเจกต์ `.rwfs`
 - **Project Format `.rwfs` (`project/`) & Device Profile (`device/`):**
-  - Schema v1.0.0 (Pydantic v2), New (Starter Template / Blank), Open, Save, Save As, Validator และเทมเพลต `templates/default_digital_410x502.rwfs` + `templates/analog_sport_410x502.rwfs`
+  - Schema v1.0.0 (Pydantic v2), New (Starter Template / Blank), Open, Save, Save As, Validator และเทมเพลต `templates/default_digital_410x502.rwfs`, `templates/analog_sport_410x502.rwfs`, `templates/bento_health_410x502.rwfs`
 - **Binary Parser & Phase 3 Experimental Container Compiler (`compiler/`):**
   - **Parser & Verifier (`parser.py`, `container.py`, `verifier.py`):** รองรับการอ่านและตรวจสอบโครงสร้างจริงของ Xiaomi RTOS Container (`5A A5 34 12` — File Header 172B, Screen Header, Widget Table `0x0100`, พิกัด `(x, y)` และ Preview Header `244×298`) ยืนยันแล้วบน `CleanFace.face` และ `CleanFaceKms.face`
   - **Experimental Encoder (`encoder.py`, `compression.py`):** แปลงโปรเจกต์ `.rwfs` เป็นโครงสร้าง `5A A5 34 12` พร้อม Preview `244×298` และตรวจสอบ Round-trip (`compile -> inspect -> verify`) โดยระบุสถานะ `experimental=True` และ `flash_ready=False` จนกว่าจะยืนยันอัลกอริทึมบีบอัดพิกเซล `0x43 0x08` และทดสอบบนนาฬิกาจริง
 - **Automated Tests & CI (`tests/`, `.github/workflows/tests.yml`):**
-  - ชุดทดสอบ `pytest` **27 tests** (ครอบคลุม Phase 1 Binary Parser, Phase 2 Desktop UI/Renderer/EditorDocument/Templates และ Phase 3 Container Round-trip) และ `ruff` lint
+  - ชุดทดสอบ `pytest` **28 tests** (ครอบคลุม Phase 1 Binary Parser, Phase 2 Desktop UI/Renderer/EditorDocument/Templates และ Phase 3 Container + `0x07` Descriptor Round-trip) และ `ruff` lint
 
 ### กำลังพัฒนา / วางแผนไว้ (Planned / Experimental / Not Implemented)
 - **Native `.bin` Pixel Bitstream & Hardware Verification (Phase 3 — Experimental):** อยู่ระหว่างถอดรหัสสตรีมพิกเซล `0x43 0x08` (`bd f7 00 8c ...`) และรอทดสอบบน Redmi Watch 5 Lite จริง (**ห้ามแฟลชไฟล์ Experimental ลงนาฬิกาจริงก่อนผ่านการยืนยัน**)

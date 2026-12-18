@@ -36,6 +36,15 @@ class XiaomiWidgetPlacement:
 
 
 @dataclass(frozen=True)
+class XiaomiValueDescriptor:
+    """Data-bound widget descriptor parsed from the 0x07 table."""
+
+    element_id: int
+    binding_code: int
+    image_array_id: int
+
+
+@dataclass(frozen=True)
 class XiaomiPreviewHeader:
     """12-byte preview block header at `preview_offset`."""
 
@@ -65,6 +74,7 @@ class XiaomiContainerSummary:
     value_table_offset: int
     value_table_count: int
     widgets: list[XiaomiWidgetPlacement] = field(default_factory=list)
+    value_descriptors: list[XiaomiValueDescriptor] = field(default_factory=list)
     preview: XiaomiPreviewHeader | None = None
     warnings: list[str] = field(default_factory=list)
 
@@ -139,6 +149,23 @@ def parse_xiaomi_container(data: bytes) -> XiaomiContainerSummary:
                 )
             )
 
+    value_descriptors: list[XiaomiValueDescriptor] = []
+    val_table_end = value_table_offset + value_table_count * 16
+    if value_table_count > 0 and val_table_end <= len(data):
+        for i in range(value_table_count):
+            eid, _zero, voff, vlen = struct.unpack_from(
+                "<4I", data, value_table_offset + i * 16
+            )
+            if voff + 12 <= len(data) and vlen >= 12:
+                b_code, _scale, arr_id = struct.unpack_from("<3I", data, voff)
+                value_descriptors.append(
+                    XiaomiValueDescriptor(
+                        element_id=eid,
+                        binding_code=b_code,
+                        image_array_id=arr_id,
+                    )
+                )
+
     preview: XiaomiPreviewHeader | None = None
     if preview_offset + 12 > len(data):
         warnings.append(
@@ -174,6 +201,7 @@ def parse_xiaomi_container(data: bytes) -> XiaomiContainerSummary:
         value_table_offset=value_table_offset,
         value_table_count=value_table_count,
         widgets=widgets,
+        value_descriptors=value_descriptors,
         preview=preview,
         warnings=warnings,
     )
@@ -185,23 +213,34 @@ def build_xiaomi_container(
     watchface_name: str,
     widgets: list[tuple[int, int, int, bytes]],
     preview_block: bytes,
+    value_bindings: list[tuple[int, int, int]] | None = None,
     screen_count: int = 1,
 ) -> bytes:
     """Assemble a `5A A5 34 12` container matching the observed Redmi Watch 5 Lite layout.
 
     Each item in `widgets` is `(element_id, x, y, extra_payload_bytes)`.
+    Optional `value_bindings` is `[(element_id, binding_code, image_array_id), ...]`.
     """
+    bindings = value_bindings or []
     widget_count = len(widgets)
+    value_count = len(bindings)
+
     widget_table_bytes = widget_count * 16
     elem_table_offset = WIDGET_TABLE_OFFSET + widget_table_bytes
     elem_table_bytes = widget_count * 16
-    descriptors_offset = elem_table_offset + elem_table_bytes
+    value_table_offset = elem_table_offset + elem_table_bytes
+    value_table_bytes = value_count * 16
+    descriptors_offset = value_table_offset + value_table_bytes
     descriptors_bytes = widget_count * 16
-    payload_cursor = descriptors_offset + descriptors_bytes
+    value_desc_offset = descriptors_offset + descriptors_bytes
+    value_desc_bytes = value_count * 20
+    payload_cursor = value_desc_offset + value_desc_bytes
 
     widget_table = bytearray()
     elem_table = bytearray()
+    value_table = bytearray()
     descriptors = bytearray()
+    value_descriptors = bytearray()
     payloads = bytearray()
 
     for idx, (elem_id, x, y, extra_payload) in enumerate(widgets):
@@ -211,6 +250,13 @@ def build_xiaomi_container(
         elem_table.extend(struct.pack("<4I", elem_id, 0, payload_cursor, len(extra_payload)))
         payloads.extend(extra_payload)
         payload_cursor += len(extra_payload)
+
+    for idx, (val_elem_id, binding_code, image_array_id) in enumerate(bindings):
+        vdesc_off = value_desc_offset + idx * 20
+        value_table.extend(struct.pack("<4I", val_elem_id, 0, vdesc_off, 20))
+        value_descriptors.extend(
+            struct.pack("<5I", binding_code, 0x03E80000, image_array_id, 0, 0)
+        )
 
     preview_offset = payload_cursor
     if not preview_block:
@@ -251,14 +297,14 @@ def build_xiaomi_container(
         widget_count,  # 0xC0: element count
         elem_table_offset,  # 0xC4
         widget_count,  # 0xC8
-        descriptors_offset,  # 0xCC
+        value_table_offset,  # 0xCC
         0,  # 0xD0
-        descriptors_offset,  # 0xD4
+        value_table_offset,  # 0xD4
         0,  # 0xD8
-        descriptors_offset,  # 0xDC
+        value_table_offset,  # 0xDC
         0,  # 0xE0
-        descriptors_offset,  # 0xE4: value table offset
-        0,  # 0xE8: value table count
+        value_table_offset,  # 0xE4: value table offset
+        value_count,  # 0xE8: value table count
         descriptors_offset,  # 0xEC
         0,  # 0xF0
         descriptors_offset,  # 0xF4
@@ -272,7 +318,9 @@ def build_xiaomi_container(
         + screen_header
         + bytes(widget_table)
         + bytes(elem_table)
+        + bytes(value_table)
         + bytes(descriptors)
+        + bytes(value_descriptors)
         + bytes(payloads)
         + preview_block
     )

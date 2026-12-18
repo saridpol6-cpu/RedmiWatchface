@@ -22,9 +22,20 @@ from compiler.parser import inspect_binary_bytes
 from compiler.verifier import BinaryVerificationResult, verify_binary_report
 from device.redmi_watch_5_lite import DeviceProfile, get_default_device_profile
 from project.loader import load_project
-from project.schema import WatchFaceProject
+from project.schema import LayerType, WatchFaceProject
 from renderer.engine import RenderContext, ordered_layers, render_layer_tile, render_project
 from renderer.preview import SimulatedData
+
+# Observed 0x07 binding codes from CleanFace.face (Redmi Watch 5 Lite)
+LAYER_BINDING_CODES: dict[LayerType, int] = {
+    LayerType.DIGITAL_CLOCK: 0x14011108,
+    LayerType.DATE: 0x10011218,
+    LayerType.BATTERY: 0x10014108,
+    LayerType.STEPS: 0x10012108,
+    LayerType.CALORIES: 0x10012308,
+    LayerType.HEART_RATE: 0x10012308,
+    LayerType.PROGRESS: 0x20004108,
+}
 
 
 @dataclass(frozen=True)
@@ -67,6 +78,7 @@ def compile_project_bytes(
     )
 
     widgets: list[tuple[int, int, int, bytes]] = []
+    value_bindings: list[tuple[int, int, int]] = []
     for idx, layer in enumerate(ordered_layers(project.layers)):
         if not layer.visible:
             continue
@@ -74,6 +86,11 @@ def compile_project_bytes(
         frame_bytes = encode_image_frame(tile)
         elem_id = 0x02000000 + idx
         widgets.append((elem_id, max(0, layer.x), max(0, layer.y), frame_bytes))
+        binding_code = LAYER_BINDING_CODES.get(layer.type)
+        if binding_code is not None:
+            val_id = 0x07000000 + len(value_bindings)
+            arr_id = 0x03000000 + idx
+            value_bindings.append((val_id, binding_code, arr_id))
 
     wf_id = _derive_watchface_id(project)
     wf_name = project.metadata.name or "RedmiWatchFace"
@@ -83,6 +100,7 @@ def compile_project_bytes(
         watchface_name=wf_name,
         widgets=widgets,
         preview_block=preview_block,
+        value_bindings=value_bindings,
         screen_count=2 if project.aod.enabled else 1,
     )
 
