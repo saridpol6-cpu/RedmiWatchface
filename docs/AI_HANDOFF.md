@@ -1,6 +1,6 @@
 # บันทึกส่งต่องานระหว่างโมเดล AI (AI HANDOFF)
 
-- **วันที่และเวลาจริง:** 2026-12-18 10:47 (Asia/Bangkok, UTC+7)
+- **วันที่และเวลาจริง:** 2026-12-18 11:44 (Asia/Bangkok, UTC+7)
 - **โมเดลที่ใช้ใน Session นี้:** Gemini 4 Hydrogen (Medium) (ต่อยอดจาก Phase 2 ของ Gemini 4 Carbon)
 - **Repository:** https://github.com/saridpol6-cpu/RedmiWatchface
 - **Branch:** `main`
@@ -15,7 +15,8 @@
 - ถอดโครงสร้าง Container `5A A5 34 12` (172-byte File Header, Watchface ID/Name, 84-byte Screen Header, Widget Table `0x0100`, พิกัด `(x, y)` และ 12-byte Preview Header `0x00000C28` ขนาด `244×298`) และอัปเดต `docs/BINARY_FORMAT_SPEC.md` + `docs/BINARY_RESEARCH_CHECKLIST.md`
 - สร้าง `compiler/container.py`, `compiler/compression.py`, `compiler/encoder.py` และอัปเกรด `compiler/parser.py` + `compiler/verifier.py` ให้ Parse และ Verify ไฟล์ `5A A5 34 12` จริงได้
 - เชื่อมเมนู Compile Experimental Container เข้ากับ `app/window.py`
-- เพิ่ม `tests/test_compiler_phase3.py` และรัน `ruff check .` + `pytest` ผ่าน 26/26 tests
+- เพิ่ม `docs/USER_GUIDE.md` ภาษาไทย, เทมเพลต `templates/analog_sport_410x502.rwfs`, อัปเดต `0x07` Widget Descriptors ใน `docs/BINARY_FORMAT_SPEC.md`, และแก้ Pillow 14 deprecation warning ใน `compiler/compression.py`
+- เพิ่ม `tests/test_compiler_phase3.py` และรัน `ruff check .` + `pytest` ผ่าน 27/27 tests (0 warnings)
 
 ## 2. ไฟล์ที่สร้าง/แก้ไข
 
@@ -28,7 +29,7 @@
 | คำสั่ง | ผลลัพธ์ | รายละเอียด |
 | :--- | :--- | :--- |
 | `.venv\Scripts\python.exe -m ruff check .` | **PASS** | `All checks passed!` |
-| `$env:QT_QPA_PLATFORM="offscreen"; .venv\Scripts\python.exe -m pytest` | **PASS** | `26 passed in 1.69s` |
+| `$env:QT_QPA_PLATFORM="offscreen"; .venv\Scripts\python.exe -m pytest` | **PASS** | `27 passed in 1.69s` (0 warnings) |
 
 ## 4. ข้อตกลงทางเทคนิคที่ต้องรักษา
 

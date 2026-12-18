@@ -15,6 +15,9 @@ from project import (
 )
 
 TEMPLATE_PATH = Path(__file__).resolve().parents[1] / "templates" / "default_digital_410x502.rwfs"
+ANALOG_TEMPLATE_PATH = (
+    Path(__file__).resolve().parents[1] / "templates" / "analog_sport_410x502.rwfs"
+)
 
 
 def test_starter_template_loads_and_validates_cleanly() -> None:
@@ -27,6 +30,15 @@ def test_starter_template_loads_and_validates_cleanly() -> None:
 
     issues = validate_project(project)
     assert issues == []
+
+
+def test_analog_template_loads_and_validates_cleanly() -> None:
+    project = load_project(ANALOG_TEMPLATE_PATH)
+    assert project.canvas.width == 410
+    assert project.canvas.height == 502
+    assert len(project.layers) == 4
+    assert project.aod.enabled is True
+    assert validate_project(project) == []
 
 
 def test_project_save_and_load_round_trip(tmp_path: Path) -> None:

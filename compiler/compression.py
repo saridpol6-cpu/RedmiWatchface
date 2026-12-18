@@ -35,7 +35,8 @@ def quantize_rgba_to_palette(
     rgba = image.convert("RGBA")
     quantized = rgba.quantize(colors=max(2, min(255, max_colors)), method=Image.Quantize.FASTOCTREE)
     raw_palette = quantized.getpalette(rawmode="RGBA") or []
-    indices = list(quantized.getdata())
+    get_data = getattr(quantized, "get_flattened_data", quantized.getdata)
+    indices = list(get_data())
 
     palette: list[tuple[int, int, int, int]] = []
     remap: dict[int, int] = {}

@@ -1,0 +1,145 @@
+{
+  "schema_version": "1.0.0",
+  "device_profile_id": "redmi_watch_5_lite",
+  "metadata": {
+    "name": "Analog Sport 410x502",
+    "author": "Redmi Watch Face Studio",
+    "version": "0.1.0",
+    "description": "เทมเพลตหน้าปัดเข็มสไตล์สปอร์ต 410x502 พร้อมวงแหวนแสดงเป้าหมายก้าว (Data Binding ยังอยู่ในสถานะ Simulated)"
+  },
+  "canvas": {
+    "width": 410,
+    "height": 502,
+    "background_color": "#09090B",
+    "grid_size": 10,
+    "show_safe_area": true
+  },
+  "layers": [
+    {
+      "id": "steps_arc",
+      "name": "Steps Progress Ring",
+      "type": "progress",
+      "x": 35,
+      "y": 81,
+      "width": 340,
+      "height": 340,
+      "rotation_deg": 0.0,
+      "opacity": 1.0,
+      "visible": true,
+      "locked": false,
+      "z_index": 10,
+      "color": "#22D3EE",
+      "binding": {
+        "source": "steps.progress",
+        "format_pattern": "{}%",
+        "status": "simulated"
+      },
+      "properties": {
+        "style": "arc",
+        "stroke_width": 12,
+        "track_color": "#1E293B"
+      }
+    },
+    {
+      "id": "analog_main",
+      "name": "Analog Clock",
+      "type": "analog_clock",
+      "x": 55,
+      "y": 101,
+      "width": 300,
+      "height": 300,
+      "rotation_deg": 0.0,
+      "opacity": 1.0,
+      "visible": true,
+      "locked": false,
+      "z_index": 20,
+      "color": "#F8FAFC",
+      "properties": {
+        "show_seconds": true,
+        "dial_color": "#475569",
+        "hour_color": "#F8FAFC",
+        "minute_color": "#E2E8F0",
+        "second_color": "#22D3EE"
+      }
+    },
+    {
+      "id": "date_top",
+      "name": "Date",
+      "type": "date",
+      "x": 85,
+      "y": 32,
+      "width": 240,
+      "height": 34,
+      "rotation_deg": 0.0,
+      "opacity": 0.9,
+      "visible": true,
+      "locked": false,
+      "z_index": 30,
+      "color": "#CBD5E1",
+      "binding": {
+        "source": "date.short",
+        "format_pattern": "EEE dd MMM",
+        "status": "simulated"
+      },
+      "properties": {
+        "font_size": 22,
+        "alignment": "center"
+      }
+    },
+    {
+      "id": "battery_bottom",
+      "name": "Battery",
+      "type": "battery",
+      "x": 145,
+      "y": 440,
+      "width": 120,
+      "height": 32,
+      "rotation_deg": 0.0,
+      "opacity": 1.0,
+      "visible": true,
+      "locked": false,
+      "z_index": 40,
+      "color": "#4ADE80",
+      "binding": {
+        "source": "battery.percent",
+        "format_pattern": "{}%",
+        "status": "simulated"
+      },
+      "properties": {
+        "font_size": 22,
+        "alignment": "center"
+      }
+    }
+  ],
+  "aod": {
+    "enabled": true,
+    "background_color": "#000000",
+    "burn_in_protection": true,
+    "layers": [
+      {
+        "id": "aod_analog",
+        "name": "AOD Analog Clock",
+        "type": "analog_clock",
+        "x": 85,
+        "y": 131,
+        "width": 240,
+        "height": 240,
+        "rotation_deg": 0.0,
+        "opacity": 0.7,
+        "visible": true,
+        "locked": false,
+        "z_index": 10,
+        "color": "#A1A1AA",
+        "properties": {
+          "show_seconds": false,
+          "dial_color": "#27272A",
+          "hour_color": "#D4D4D8",
+          "minute_color": "#A1A1AA"
+        }
+      }
+    ]
+  },
+  "images": {},
+  "fonts": {},
+  "preview_image": null
+}

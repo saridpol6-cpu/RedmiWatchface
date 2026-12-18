@@ -5,7 +5,21 @@
 ---
 
 ## ยังไม่ออกเวอร์ชัน (Unreleased)
-วันที่ปรับปรุง: 2026-12-18 10:47 (Asia/Bangkok, UTC+7)
+วันที่ปรับปรุง: 2026-12-18 11:44 (Asia/Bangkok, UTC+7)
+
+### เพิ่มใหม่ (Added)
+- สร้างคู่มือการใช้งานฉบับสมบูรณ์ภาษาไทย [docs/USER_GUIDE.md](docs/USER_GUIDE.md)
+- เพิ่มเทมเพลตหน้าปัดเข็มสไตล์สปอร์ต [templates/analog_sport_410x502.rwfs](templates/analog_sport_410x502.rwfs) พร้อมชุดทดสอบ schema/validation
+- เพิ่มรายละเอียด Data-Bound Widget Descriptors (`0x07` Table) ที่ถอดรหัสได้จาก `CleanFace.face` ลงใน `docs/BINARY_FORMAT_SPEC.md`
+
+### แก้ไข (Fixed)
+- แก้ไข `DeprecationWarning` ของ Pillow 14 ใน `compiler/compression.py` (`Image.getdata()` -> `get_flattened_data()`)
+
+### การทดสอบ (Testing — 2026-12-18 11:44 Asia/Bangkok, UTC+7)
+- รัน `ruff check .` ผ่าน 0 errors
+- รัน `pytest` ผ่าน 27/27 tests (0 warnings)
+
+---
 
 ### เพิ่มใหม่ — Milestone Phase 3 (Part 1): Xiaomi Container Reverse Engineering & Experimental Compiler (2026-12-18 10:47 Asia/Bangkok, UTC+7)
 - วิเคราะห์โครงสร้าง Binary จริงของ Xiaomi Redmi Watch 5 Lite จากไฟล์ตัวอย่างสาธารณะ `CleanFace.face` (159,108 ไบต์) และ `CleanFaceKms.face` (724,424 ไบต์) ใน `device_dumps/` (ไม่ถูก commit) และบันทึกสเปกลงใน `docs/BINARY_FORMAT_SPEC.md` และ `docs/BINARY_RESEARCH_CHECKLIST.md`
