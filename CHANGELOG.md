@@ -5,6 +5,28 @@
 ---
 
 ## ยังไม่ออกเวอร์ชัน (Unreleased)
+วันที่ปรับปรุง: 2026-12-18 10:47 (Asia/Bangkok, UTC+7)
+
+### เพิ่มใหม่ — Milestone Phase 3 (Part 1): Xiaomi Container Reverse Engineering & Experimental Compiler (2026-12-18 10:47 Asia/Bangkok, UTC+7)
+- วิเคราะห์โครงสร้าง Binary จริงของ Xiaomi Redmi Watch 5 Lite จากไฟล์ตัวอย่างสาธารณะ `CleanFace.face` (159,108 ไบต์) และ `CleanFaceKms.face` (724,424 ไบต์) ใน `device_dumps/` (ไม่ถูก commit) และบันทึกสเปกลงใน `docs/BINARY_FORMAT_SPEC.md` และ `docs/BINARY_RESEARCH_CHECKLIST.md`
+- สร้าง `compiler/container.py` (`parse_xiaomi_container`, `build_xiaomi_container`) รองรับโครงสร้าง `5A A5 34 12` (File Header 172B, Watchface ID/Name, Screen Header, Widget Table `0x0100`, พิกัด `(x, y)` และ Preview Header `0x00000C28` ขนาด `244×298`)
+- สร้าง `compiler/compression.py` (Image Quantization, 32-bit Palette Packing, Experimental RLE และ Preview Block Builder)
+- สร้าง `compiler/encoder.py` (`compile_project_bytes`, `compile_project_to_bin` และ CLI `python -m compiler.encoder`) แปลง `.rwfs` เป็น Container `5A A5 34 12` พร้อม Round-trip Verification อัตโนมัติ (`flash_ready=False`, `experimental=True`)
+- อัปเกรด `compiler/parser.py` และ `compiler/verifier.py` ให้ Parse และตรวจความถูกต้องเชิงโครงสร้างของไฟล์ `5A A5 34 12` จริงได้
+- เชื่อมเมนู **Compile → ส่งออก Container 5A A5 34 12 (.bin/.face) [Experimental]…** ใน `app/window.py` พร้อมคำเตือนสถานะ Experimental อย่างชัดเจน
+- เพิ่มชุดทดสอบ `tests/test_compiler_phase3.py` (4 tests) รวมเป็น **26 tests**
+
+### การทดสอบ (Testing — 2026-12-18 10:47 Asia/Bangkok, UTC+7)
+- รัน `ruff check .` ผ่าน 0 errors
+- รัน `pytest` (รวม Offscreen PySide6 UI และ Phase 3 Container Round-trip) ผ่าน 26/26 tests บน Python 3.11.9 (Windows)
+- ทดสอบ Parse & Verify แบบ Read-only บน `device_dumps/CleanFace.face` และ `device_dumps/CleanFaceKms.face` ได้ `structural_valid=True`, `errors=[]`
+
+### ข้อจำกัดที่ทราบ (Known Limitations)
+- สตรีมบีบอัดพิกเซลภายใน `0x43 0x08 0x20 0x00` (`bd f7 00 8c ...` MSB-first) ยังไม่ถอดรหัสได้สมบูรณ์แบบ Byte-for-byte จึงยังตั้ง `flash_ready=False` (ห้ามแฟลชลงนาฬิกาจริงจนกว่าจะยืนยัน codec และทดสอบกับเครื่องจริง)
+
+---
+
+## Milestone Phase 2: Desktop Editor MVP
 วันที่ปรับปรุง: 2026-12-18 09:28 (Asia/Bangkok, UTC+7)
 
 ### เพิ่มใหม่ — Milestone Phase 2: Desktop Editor MVP (2026-12-18 09:28 Asia/Bangkok, UTC+7)

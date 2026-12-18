@@ -1,59 +1,67 @@
-# ข้อกำหนดโครงสร้างไฟล์ Binary (BINARY FORMAT SPECIFICATION — DRAFT / RESEARCH)
+# ข้อกำหนดโครงสร้างไฟล์ Binary (BINARY FORMAT SPECIFICATION)
 
-ปรับปรุงล่าสุด: 2026-12-18 08:05 (Asia/Bangkok, UTC+7)
+ปรับปรุงล่าสุด: 2026-12-18 10:45 (Asia/Bangkok, UTC+7)
 
-> **คำเตือนสำคัญ:** เอกสารฉบับนี้ยังอยู่ในสถานะ **Draft / Research** ยัง **ไม่ได้รับการยืนยันจากไฟล์ `.bin` ของ Redmi Watch 5 Lite จริง** ห้ามใช้สเปกนี้เพื่อแฟลชไฟล์ลงนาฬิกาจริงจนกว่าจะผ่านการตรวจสอบใน `docs/BINARY_RESEARCH_CHECKLIST.md` ครบถ้วน
-
----
-
-## 1. สถานะการวิจัยปัจจุบัน
-
-- จากการค้นหาข้อมูลสาธารณะ (2026-12-18):
-  - ไม่พบ Repository สาธารณะ `small2cats/xiaomi-watchface-toolkit` บน GitHub
-  - ข้อมูลสาธารณะระบุว่า **Xiaomi Redmi Watch 5 Lite** ใช้ **Xiaomi HyperOS (RTOS/NuttX)** หน้าจอ AMOLED **410 × 502** พิกเซล และมี Device Type ที่ชุมชนรายงานคือ `3652`
-  - ไฟล์หน้าปัดตระกูล Xiaomi RTOS/HyperOS หลายรุ่นใช้ Container แบบ `.bin` ที่มี Magic Header (เช่น `5A A5 34 12` ในบางตระกูล OTA/Watchface Header), ส่วน Metadata/Layout, ตาราง Resource Pointer, ข้อมูลภาพ/ฟอนต์ที่บีบอัด และค่าตรวจสอบความถูกต้อง (Adler-32 หรือ CRC32)
-
-## 2. โครงสร้างที่รองรับใน Binary Parser Prototype (Phase 1)
-
-เพื่อให้ระบบทดสอบและเครื่องมือวิเคราะห์เริ่มทำงานได้จริงโดยไม่สมมติสเปกที่ยังไม่ยืนยัน `compiler/parser.py` แบ่งการตรวจวิเคราะห์ออกเป็น 2 ระดับ:
-
-### ระดับ A: Raw Inspection (ใช้กับไฟล์ `.bin` ใดก็ได้)
-- อ่านขนาดไฟล์ทั้งหมด (bytes)
-- อ่าน 16 ไบต์แรก (Hex Preview) และตรวจจับ Signature ที่รู้จัก:
-  - `5A A5 34 12` (`xiaomi_rtos_candidate` — รอยืนยันกับ Redmi Watch 5 Lite)
-  - `52 57 46 53` (`RWFS` — Synthetic Research Fixture Container ของโครงการนี้สำหรับทดสอบ Parser เท่านั้น ไม่ใช่ไฟล์สำหรับแฟลชนาฬิกาจริง)
-  - อื่น ๆ (`unknown` — แสดงผลเป็น Unrecognized เพื่อให้วิจัยต่อ)
-- คำนวณ `Adler-32`, `CRC32` และ `SHA-256` ของไฟล์ทั้งหมด
-- ตรวจหา Embedded Magic ภายในไฟล์ (เช่น PNG signature `\x89PNG\r\n\x1a\n`, JSON object เบื้องต้น, หรือข้อความ ASCII ที่อ่านได้) เพื่อช่วย Reverse Engineering
-
-### ระดับ B: Research Fixture Container (`RWFS` Magic — สำหรับ Automated Test Harness เท่านั้น)
-โครงสร้างแบบ Little-Endian ที่ใช้ทดสอบกลไก Parser, Resource Pointer Validation และ Adler-32 Checksum ใน Phase 1:
-
-| Offset | Size (Bytes) | Type | Field | คำอธิบาย |
-| :---: | :---: | :--- | :--- | :--- |
-| `0x00` | 4 | `bytes` | `magic` | `b"RWFS"` (`52 57 46 53`) — ระบุว่าเป็น Research Fixture |
-| `0x04` | 2 | `uint16` | `format_version` | เวอร์ชันโครงสร้างวิจัย (ปัจจุบัน `1`) |
-| `0x06` | 2 | `uint16` | `device_type` | รหัสอุปกรณ์เป้าหมาย (เช่น `3652`) |
-| `0x08` | 2 | `uint16` | `screen_width` | ความกว้างหน้าจอ (เช่น `410`) |
-| `0x0A` | 2 | `uint16` | `screen_height` | ความสูงหน้าจอ (เช่น `502`) |
-| `0x0C` | 4 | `uint32` | `resource_count` | จำนวนรายการใน Resource Table |
-| `0x10` | 4 | `uint32` | `payload_adler32` | ค่า Adler-32 ของข้อมูลหลัง Header (`offset 0x18` เป็นต้นไป) |
-| `0x14` | 4 | `uint32` | `flags` | บิตสถานะ (เช่น bit 0 = มี AOD resource) |
-
-ตามด้วย **Resource Table** จำนวน `resource_count` รายการ (รายการละ 16 ไบต์):
-
-| Offset | Size (Bytes) | Type | Field | คำอธิบาย |
-| :---: | :---: | :--- | :--- | :--- |
-| `+0x00` | 4 | `uint32` | `resource_id` | หมายเลข Resource |
-| `+0x04` | 2 | `uint16` | `resource_type` | `1`=Metadata, `2`=Image, `3`=Font, `4`=AOD |
-| `+0x06` | 2 | `uint16` | `compression` | `0`=None, `1`=zlib (วิจัย) |
-| `+0x08` | 4 | `uint32` | `offset` | ตำแหน่งเริ่มต้นของ Payload จากต้นไฟล์ |
-| `+0x0C` | 4 | `uint32` | `length` | ขนาดของ Payload (bytes) |
+> **สถานะปัจจุบัน:** โครงสร้าง Container (`5A A5 34 12` Header, Screen Header, Widget Table, Element Tables, Image Array Header และ Preview Block) **ได้รับการยืนยันจากไฟล์อ้างอิงจริงของ Redmi Watch 5 Lite (`CleanFace.face` และ `CleanFaceKms.face`) แล้ว**
+>
+> **ส่วนที่ยังไม่ยืนยัน:** อัลกอริทึมบีบอัดพิกเซลภายในบล็อก `0x43 0x08 0x20 0x00` (พบรูปแบบ Palette + Stream ที่มี Header 102 ไบต์ขึ้นต้นด้วย `bd f7 00 8c` และรหัส MSB-first ซึ่งยังไม่ตรงกับ `zlib` มาตรฐาน) และยัง **ไม่ได้ทดสอบแฟลชลงนาฬิกาจริง**
 
 ---
 
-## 3. สิ่งที่ต้องอัปเดตเมื่อได้รับไฟล์ `.bin` จริงของ Redmi Watch 5 Lite
+## 1. โครงสร้าง Xiaomi RTOS Container (`5A A5 34 12`) — จากการวิเคราะห์ `CleanFace.face` / `CleanFaceKms.face`
 
-1. เพิ่ม Section "Native Redmi Watch 5 Lite Container Layout (Verified)" พร้อมตาราง Offset จริง
-2. เพิ่ม Parser profile สำหรับ Native Format โดยไม่ทำลาย Research Fixture Tests เดิม
-3. ระบุขีดจำกัดขนาด Flash, Alignment และ Compression ที่ยืนยันแล้ว
+ทุกฟิลด์ตัวเลขใน Container ใช้ **Little-Endian** ยกเว้นส่วนหัวภายใน Image Frame (`0x43 0x08`) ที่ใช้ **Big-Endian**
+
+### 1.1 File Header (`0x0000` – `0x00AC`, 172 ไบต์)
+
+| Offset | Size | Type | Field | ค่าที่พบจริง (`CleanFace` / `CleanFaceKms`) |
+| :---: | :---: | :--- | :--- | :--- |
+| `0x0000` | 4 | `bytes` | `magic` | `5A A5 34 12` (`0x1234A55A` LE) |
+| `0x0004` | 4 | `uint32` | `format_version` | `0x00010000` |
+| `0x0008` | 8 | `bytes` | `reserved_0` | `0` |
+| `0x0010` | 4 | `uint32` | `block_align_hint` | `0x00000800` (2048) |
+| `0x0014` | 4 | `uint32` | `header_flags` | `0x00010000` |
+| `0x0018` | 4 | `uint32` | `reserved_1` | `0` |
+| `0x001C` | 4 | `uint32` | `screen_count` | `1` |
+| `0x0020` | 4 | `uint32` | `preview_offset` | `0x00021B94` (CleanFace) / `0x000AB600` (CleanFaceKms) |
+| `0x0024` | 4 | `uint32` | `reserved_2` | `0` |
+| `0x0028` | 64 | `char[64]` | `watchface_id` | ASCII null-terminated (เช่น `"167210065"`) |
+| `0x0068` | 64 | `char[64]` | `watchface_name` | ASCII null-terminated (เช่น `"CleanFace"`, `"CleanFaceKms"`) |
+| `0x00A8` | 4 | `uint32` | `reserved_3` | `0` |
+
+### 1.2 Screen Header (`0x00AC` – `0x0100`, 84 ไบต์)
+
+| Offset | Size | Type | Field | คำอธิบาย |
+| :---: | :---: | :--- | :--- | :--- |
+| `0x00AC` | 4 | `uint32` | `screen_size` | ขนาดรวมถึงก่อน Preview (`0x21B94` / `0xAB600`) |
+| `0x00B0` | 4 | `uint32` | `widget_count` | จำนวน Widget ทั้งหมด (`17` / `21`) |
+| `0x00B4` | 4 | `uint32` | `widget_table_offset` | `0x0100` |
+| `0x00B8` | 4 | `uint32` | `reserved` | `0` |
+| `0x00BC` | 8 | `(uint32, uint32)` | `digit_table` | `(offset, count)` ของรายการประเภท `0x02` (`(0x210, 6)` / `(0x250, 8)`) |
+| `0x00C4` | 8 | `(uint32, uint32)` | `image_elem_table` | `(offset, count)` |
+| `0x00E4` | 8 | `(uint32, uint32)` | `value_table` | `(offset, count)` ของรายการประเภท `0x07` (`(0x2D0, 11)` / `(0x340, 13)`) |
+
+### 1.3 Widget Layout Table (เริ่มต้นที่ `0x0100`, รายการละ 16 ไบต์)
+
+แต่ละรายการประกอบด้วย `(index: uint32, reserved: uint32, descriptor_offset: uint32, entry_size: uint32 = 16)` โดยชี้ไปยัง **Widget Descriptor (16 ไบต์)**:
+- `+0x00` (`uint32`): `element_id` (เช่น `0x02000000`, `0x07000000`)
+- `+0x04` (`uint16, uint16`): `(x, y)` บนหน้าจอ 410 × 502 (เช่น `(109, 159)`, `(251, 159)`)
+- `+0x08..+0x0F`: `0`
+
+### 1.4 Image Array & Preview Block
+
+- **Image Array Header (12 ไบต์):** `(format_byte=0x28, frame_count, header_len=12, 0, width_u16, height_u16, payload_size_u32)` ตามด้วย `frame_count × uint32` ขนาดของแต่ละเฟรม
+- **Preview Block (อยู่ที่ `preview_offset`):**
+  - 12 ไบต์: `(magic_flags=0x00000C28, width_u16=244, height_u16=298, data_size_u32)`
+  - ตรวจสอบจากไฟล์จริง: `preview_offset + 12 + data_size == file_size` ตรงกันทั้งสองไฟล์ (`138132 + 12 + 20964 = 159108` และ `701952 + 12 + 22460 = 724424`)
+- **ภายในแต่ละเฟรม / Preview Payload:**
+  - `pixel_count` (`uint32` LE = `width * height`), `0` (`uint32`), `uint16(0)`, `chunk_len` (`uint16` BE)
+  - ตามด้วยหัวเฟรม `43 08 20 00` + `width` (`uint16` BE) + `height` (`uint16` BE)
+  - `palette_count` (`uint16` BE), `uint16(0)`, ตารางสี `palette_count × 4` ไบต์
+  - `(height_u16 BE, 1_u16 BE, stream_offset_u32 BE)` และสตรีมพิกเซลบีบอัด *(ยังไม่ยืนยันอัลกอริทึมถอดรหัสสตรีม `bd f7 00 8c`)*
+
+---
+
+## 2. Research Fixture Container (`RWFS` Magic — สำหรับ Test Harness เท่านั้น)
+
+ยังคงรูปแบบ `RWFS` (24-byte header + 16-byte resource entries + payload Adler-32) ไว้สำหรับทดสอบ Generic Parser/Verifier ใน Phase 1 และไม่ใช้แฟลชลงนาฬิกาจริง

@@ -34,6 +34,7 @@ from PySide6.QtWidgets import (
 
 from app import APP_NAME, APP_VERSION
 from app.settings import AppSettings
+from compiler.encoder import compile_project_to_bin
 from compiler.parser import inspect_binary_file
 from compiler.verifier import verify_binary_report
 from designer.autosave import AutosaveManager
@@ -335,13 +336,13 @@ class MainWindow(QMainWindow):
         compile_menu = menubar.addMenu("&Compile")
         act_inspect_bin = self._add_action(
             compile_menu,
-            "ตรวจสอบไฟล์ .bin แบบ Read-only (Phase 1 Prototype)…",
+            "ตรวจสอบไฟล์ .bin / .face แบบ Read-only…",
             self.action_inspect_binary,
         )
         act_compile = self._add_action(
             compile_menu,
-            "สร้างไฟล์ Native .bin (Phase 3 — ยังไม่เปิดใช้งาน)…",
-            self.action_compile_status,
+            "ส่งออก Container 5A A5 34 12 (.bin/.face) [Experimental]…",
+            self.action_compile_export,
         )
 
         # --- Install ---
@@ -797,18 +798,46 @@ class MainWindow(QMainWindow):
         layout.addWidget(buttons)
         dlg.exec()
 
-    def action_compile_status(self) -> None:
+    def action_compile_export(self) -> None:
+        default_name = f"{self.document.display_name}.bin"
+        file_path, _ = QFileDialog.getSaveFileName(
+            self,
+            "ส่งออกไฟล์ Container 5A A5 34 12 [Experimental]",
+            default_name,
+            "Watch Face Binary (*.bin *.face);;All Files (*)",
+        )
+        if not file_path:
+            return
+        target = Path(file_path)
+        if target.suffix.lower() not in (".bin", ".face"):
+            target = target.with_suffix(".bin")
+        try:
+            result = compile_project_to_bin(
+                self.document.project,
+                target,
+                profile=self.device_profile,
+                base_dir=self.document.base_dir,
+            )
+        except Exception as exc:  # noqa: BLE001
+            QMessageBox.critical(self, "Compile ไม่สำเร็จ", str(exc))
+            return
+
+        self.statusBar().showMessage(
+            f"ส่งออก Container แล้ว: {result.output_path} ({result.byte_size} bytes)", 5000
+        )
         QMessageBox.information(
             self,
-            "Native Compiler (Phase 3 — ยังไม่เปิดใช้งาน)",
-            "ระบบส่งออกไฟล์ Native .bin สำหรับ Xiaomi Redmi Watch 5 Lite ยังไม่เปิดใช้งาน\n\n"
-            "เหตุผลทางวิศวกรรม:\n"
-            "• โครงสร้าง Byte Offset, Resource Table และ Compression ของไฟล์ .bin จริงบน "
-            "Redmi Watch 5 Lite ยังอยู่ระหว่างรอไฟล์ตัวอย่างจริงเพื่อยืนยันตาม "
-            "docs/BINARY_RESEARCH_CHECKLIST.md\n"
-            "• โครงการนี้จะไม่สร้างไฟล์จำลองหรือเปลี่ยนนามสกุล PNG/ZIP เป็น .bin\n\n"
-            "คุณสามารถบันทึกโปรเจกต์เป็น .rwfs ส่งออกภาพตัวอย่าง 410×502 PNG "
-            "หรือใช้เมนู 'ตรวจสอบไฟล์ .bin แบบ Read-only' เพื่อวิเคราะห์ไฟล์ตัวอย่างได้ทันที",
+            "ผลการ Compile (Phase 3 Experimental)",
+            f"ไฟล์: {result.output_path}\n"
+            f"ขนาด: {result.byte_size:,} ไบต์\n"
+            f"Watchface ID: {result.watchface_id}\n"
+            f"จำนวน Widget: {result.widget_count}\n"
+            f"Round-trip Structural Valid: {result.verification.structural_valid}\n"
+            f"Flash Ready (ทดสอบบนนาฬิกาจริง): {result.verification.flash_ready}\n\n"
+            "คำเตือนสำคัญ:\n"
+            "• โครงสร้าง Container (5A A5 34 12) ผ่านการทวนสอบแล้ว\n"
+            "• แต่สตรีมบีบอัดพิกเซล (0x43 0x08) ยังอยู่ในสถานะ Experimental และยังไม่ผ่านการทดสอบบน "
+            "Redmi Watch 5 Lite จริง — ห้ามแฟลชลงนาฬิกาจริงโดยไม่ตรวจสอบก่อน",
         )
 
     def action_installer_status(self) -> None:

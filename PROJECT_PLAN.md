@@ -1,6 +1,6 @@
 # แผนการพัฒนาโครงการ (PROJECT PLAN) — REDMI WATCH FACE STUDIO
 
-ปรับปรุงล่าสุด: 2026-12-18 09:28 (Asia/Bangkok, UTC+7)
+ปรับปรุงล่าสุด: 2026-12-18 10:47 (Asia/Bangkok, UTC+7)
 
 ## ภาพรวมโครงการ
 
@@ -23,7 +23,7 @@
 - [x] สร้างโมดูล `compiler/parser.py` และ `compiler/verifier.py` (Binary Parser Prototype สำหรับวิจัยโครงสร้าง header, Adler-32/CRC32, resource table และการตรวจจับ magic bytes)
 - [x] สร้าง Automated Test Harness ด้วย `pytest` และ Synthetic Binary Fixtures
 - [ ] เก็บข้อมูล Firmware จริง และตรวจสอบความละเอียด/Device Type จาก Redmi Watch 5 Lite จริง (ต้องใช้เครื่องจริงของผู้ใช้)
-- [ ] วิเคราะห์ไฟล์อ้างอิง `.bin` ที่มีสิทธิ์ใช้งานจริง เพื่อยืนยัน Byte Offset, Resource Table และ Compression ของ Redmi Watch 5 Lite
+- [x] วิเคราะห์ไฟล์อ้างอิง `.bin` / `.face` จริงของ Redmi Watch 5 Lite (`CleanFace.face`, `CleanFaceKms.face` ใน `device_dumps/`) ยืนยันโครงสร้าง `5A A5 34 12` Container, Screen Header, Widget Table และ Preview Block (`244×298`)
 
 ### PHASE 2 — Desktop Editor MVP (เสร็จสมบูรณ์ — MVP Verified)
 **เป้าหมาย:** สร้างโปรแกรม Windows Desktop ด้วย PySide6 ที่เปิดใช้งาน สร้าง แก้ไข จำลอง และบันทึกโปรเจกต์ `.rwfs` ได้จริง
@@ -38,14 +38,15 @@
 - [x] Preview Engine (`renderer/engine.py`, `renderer/preview.py` — เรนเดอร์ 410 × 502 จริงสำหรับ Active Mode และ AOD Mode พร้อมตัวจำลองเวลา/แบตเตอรี่/ก้าว/แคลอรี่/ชีพจร และส่งออก PNG)
 - [x] Undo/Redo (`designer/document.py`), Autosave (`designer/autosave.py`) และชุดทดสอบอัตโนมัติรวม 22 tests ผ่านทั้งหมด
 
-### PHASE 3 — Native Compiler (รอดำเนินการ — ขึ้นกับผลการยืนยัน Phase 1)
+### PHASE 3 — Native Compiler (กำลังดำเนินการ — Container & Experimental Encoder เสร็จแล้ว)
 **เป้าหมาย:** พัฒนา Native Watch Face Compiler ของโครงการเองที่สร้าง `.bin` ได้โดยไม่พึ่งเครื่องมือภายนอก
 
-- [ ] Container Builder ตามสเปกที่ยืนยันแล้วจากอุปกรณ์จริง
-- [ ] Image Encoder และ Font Atlas Encoder
-- [ ] Compression Engine
-- [ ] Resource Pointer Management และ Metadata Generator
-- [ ] Binary Validator, Flash-size Check และ Round-trip Verification (`compile -> parse -> verify`)
+- [x] Container Parser & Builder (`compiler/container.py` — `5A A5 34 12` Layout ยืนยันบน `CleanFace.face` และ `CleanFaceKms.face`)
+- [x] Image Quantization, Palette Packing & Experimental Encoder (`compiler/compression.py`, `compiler/encoder.py`)
+- [x] Binary Validator & Round-trip Verification (`compile -> inspect -> verify` ใน `tests/test_compiler_phase3.py`)
+- [x] เชื่อมเมนู **Compile → ส่งออก Container 5A A5 34 12 (.bin/.face) [Experimental]** เข้ากับ Desktop Editor
+- [ ] ถอดรหัสและยืนยันสตรีมบีบอัดพิกเซล `0x43 0x08` (`bd f7 00 8c ...`) แบบ Byte-for-byte
+- [ ] ทดสอบแฟลชและแสดงผลบน Redmi Watch 5 Lite จริง (ต้องผ่านการยืนยัน codec ก่อน)
 
 ### PHASE 4 — Bluetooth Installer (รอดำเนินการ — Research Mode)
 **เป้าหมาย:** วิจัยและพัฒนาช่องทางติดตั้งอิสระผ่าน BLE (Xiaomi Protobuf) เฉพาะวิธีที่ได้รับอนุญาตและพิสูจน์แล้ว

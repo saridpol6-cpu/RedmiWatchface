@@ -1,11 +1,11 @@
 # REDMI WATCH FACE STUDIO
 
-ปรับปรุงล่าสุด: 2026-12-18 09:28 (Asia/Bangkok, UTC+7)
+ปรับปรุงล่าสุด: 2026-12-18 10:47 (Asia/Bangkok, UTC+7)
 
 โปรแกรม Windows Desktop แบบอิสระสำหรับออกแบบ แก้ไข จำลอง ตรวจสอบ สร้างไฟล์ Native Watch Face และวิจัยระบบติดตั้งหน้าปัดสำหรับ **Xiaomi Redmi Watch 5 Lite** โดยพัฒนาสถาปัตยกรรม Editor, Project Format (`.rwfs`), Preview Engine, Native Compiler และ Installer Research ภายในโครงการเอง ไม่พึ่งพา Mi Create หรือ EasyFace เป็น dependency หลัก
 
 - **Repository หลัก:** https://github.com/saridpol6-cpu/RedmiWatchface
-- **สถานะปัจจุบัน:** **Phase 2 — Desktop Editor MVP เสร็จสมบูรณ์** (พร้อมใช้งานออกแบบ บันทึก/เปิด `.rwfs`, จำลองหน้าปัด 410 × 502 ทั้ง Active และ AOD, ส่งออก PNG และผ่านชุดทดสอบอัตโนมัติ 22/22 tests) โดยยังรอข้อมูล Firmware และไฟล์ `.bin` อ้างอิงจากอุปกรณ์จริงเพื่อเข้าสู่ Phase 3 Native Compiler
+- **สถานะปัจจุบัน:** **Phase 3 — Native Compiler (Container & Experimental Encoder เสร็จแล้ว / รอยืนยัน Pixel Bitstream & ทดสอบบนนาฬิกาจริง)** — ผ่านชุดทดสอบอัตโนมัติ **26/26 tests** และถอดโครงสร้าง Container `5A A5 34 12` จากไฟล์อ้างอิงจริงของ Redmi Watch 5 Lite (`CleanFace.face`, `CleanFaceKms.face`) แล้ว
 
 ---
 
@@ -37,13 +37,14 @@
   - นำเข้ารูปภาพ PNG/JPEG/BMP และฟอนต์ TTF/OTF แบบฝัง Base64 Data URI ลงในโปรเจกต์ `.rwfs`
 - **Project Format `.rwfs` (`project/`) & Device Profile (`device/`):**
   - Schema v1.0.0 (Pydantic v2), New (Starter Template / Blank), Open, Save, Save As, Validator และเทมเพลต `templates/default_digital_410x502.rwfs`
-- **Binary Parser Prototype (`compiler/`):**
-  - ตรวจสอบไฟล์ `.bin` แบบ Read-only ทั้งผ่านเมนูในโปรแกรมและ CLI (Magic Bytes, Adler-32/CRC32/SHA-256, Embedded PNG, Research Container)
+- **Binary Parser & Phase 3 Experimental Container Compiler (`compiler/`):**
+  - **Parser & Verifier (`parser.py`, `container.py`, `verifier.py`):** รองรับการอ่านและตรวจสอบโครงสร้างจริงของ Xiaomi RTOS Container (`5A A5 34 12` — File Header 172B, Screen Header, Widget Table `0x0100`, พิกัด `(x, y)` และ Preview Header `244×298`) ยืนยันแล้วบน `CleanFace.face` และ `CleanFaceKms.face`
+  - **Experimental Encoder (`encoder.py`, `compression.py`):** แปลงโปรเจกต์ `.rwfs` เป็นโครงสร้าง `5A A5 34 12` พร้อม Preview `244×298` และตรวจสอบ Round-trip (`compile -> inspect -> verify`) โดยระบุสถานะ `experimental=True` และ `flash_ready=False` จนกว่าจะยืนยันอัลกอริทึมบีบอัดพิกเซล `0x43 0x08` และทดสอบบนนาฬิกาจริง
 - **Automated Tests & CI (`tests/`, `.github/workflows/tests.yml`):**
-  - ชุดทดสอบ `pytest` 22 tests (ครอบคลุม Binary Parser, Device Profile, Project Schema, Renderer, EditorDocument และ Offscreen PySide6 MainWindow) และ `ruff` lint
+  - ชุดทดสอบ `pytest` **26 tests** (ครอบคลุม Phase 1 Binary Parser, Phase 2 Desktop UI/Renderer/EditorDocument และ Phase 3 Container Round-trip) และ `ruff` lint
 
 ### กำลังพัฒนา / วางแผนไว้ (Planned / Experimental / Not Implemented)
-- **Native `.bin` Compiler สำหรับ Redmi Watch 5 Lite (Phase 3 — Not Implemented):** รอไฟล์ `.bin` อ้างอิงจากอุปกรณ์จริงมายืนยัน Byte Offset, Resource Table และ Compression ก่อนพัฒนา Encoder
+- **Native `.bin` Pixel Bitstream & Hardware Verification (Phase 3 — Experimental):** อยู่ระหว่างถอดรหัสสตรีมพิกเซล `0x43 0x08` (`bd f7 00 8c ...`) และรอทดสอบบน Redmi Watch 5 Lite จริง (**ห้ามแฟลชไฟล์ Experimental ลงนาฬิกาจริงก่อนผ่านการยืนยัน**)
 - **Bluetooth Installer (Phase 4 — Experimental / Research Mode Only):** ล็อกอยู่ใน Research Mode ยังไม่รองรับการส่งไฟล์ไปยังนาฬิกาจริงจนกว่าจะพิสูจน์โปรโตคอล Xiaomi Protobuf BLE ที่ได้รับอนุญาตและปลอดภัย
 - **Windows Executable Build `.exe` (Phase 5 — Planned):** จะรองรับการแพ็กด้วย PyInstaller ในระยะที่ 5
 

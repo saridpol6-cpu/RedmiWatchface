@@ -1,0 +1,147 @@
+"""Phase 3 Native Watch Face Compiler (.rwfs -> 5A A5 34 12 container).
+
+Builds a structurally valid Xiaomi RTOS `5A A5 34 12` container from a
+`.rwfs` project and runs immediate round-trip verification (`inspect` + `verify`).
+Because the inner `0x43 0x08` pixel bitstream codec and physical watch flashing
+have not yet been verified on real Redmi Watch 5 Lite hardware, outputs are
+explicitly flagged `experimental=True` and `verification.flash_ready=False`.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+from dataclasses import asdict, dataclass
+from pathlib import Path
+
+from compiler.compression import encode_image_frame, encode_preview_block
+from compiler.container import build_xiaomi_container
+from compiler.parser import inspect_binary_bytes
+from compiler.verifier import BinaryVerificationResult, verify_binary_report
+from device.redmi_watch_5_lite import DeviceProfile, get_default_device_profile
+from project.loader import load_project
+from project.schema import WatchFaceProject
+from renderer.engine import RenderContext, ordered_layers, render_layer_tile, render_project
+from renderer.preview import SimulatedData
+
+
+@dataclass(frozen=True)
+class CompileResult:
+    """Summary of compiling a .rwfs project into a 5A A5 34 12 container."""
+
+    output_path: Path
+    byte_size: int
+    watchface_id: str
+    watchface_name: str
+    widget_count: int
+    experimental: bool
+    verification: BinaryVerificationResult
+
+
+def _derive_watchface_id(project: WatchFaceProject) -> str:
+    digest = hashlib.sha256(project.metadata.name.encode("utf-8")).hexdigest()
+    return str(int(digest[:8], 16) % 900_000_000 + 100_000_000)
+
+
+def compile_project_bytes(
+    project: WatchFaceProject,
+    *,
+    profile: DeviceProfile | None = None,
+    base_dir: Path | None = None,
+    sim_data: SimulatedData | None = None,
+) -> tuple[bytes, str, str, int, BinaryVerificationResult]:
+    """Compile a WatchFaceProject into raw `5A A5 34 12` container bytes + verification."""
+    target_profile = profile or get_default_device_profile()
+    data = sim_data or SimulatedData()
+
+    active_render = render_project(project, data, mode="active", base_dir=base_dir)
+    preview_block = encode_preview_block(active_render)
+
+    ctx = RenderContext(
+        data=data,
+        images=project.images,
+        fonts=project.fonts,
+        base_dir=base_dir,
+    )
+
+    widgets: list[tuple[int, int, int, bytes]] = []
+    for idx, layer in enumerate(ordered_layers(project.layers)):
+        if not layer.visible:
+            continue
+        tile = render_layer_tile(layer, ctx)
+        frame_bytes = encode_image_frame(tile)
+        elem_id = 0x02000000 + idx
+        widgets.append((elem_id, max(0, layer.x), max(0, layer.y), frame_bytes))
+
+    wf_id = _derive_watchface_id(project)
+    wf_name = project.metadata.name or "RedmiWatchFace"
+
+    raw = build_xiaomi_container(
+        watchface_id=wf_id,
+        watchface_name=wf_name,
+        widgets=widgets,
+        preview_block=preview_block,
+        screen_count=2 if project.aod.enabled else 1,
+    )
+
+    report = inspect_binary_bytes(raw, source_name=f"{wf_name}.bin")
+    verification = verify_binary_report(
+        report,
+        expected_width=target_profile.display.width,
+        expected_height=target_profile.display.height,
+        max_flash_bytes=target_profile.constraints.max_flash_bytes,
+    )
+    return raw, wf_id, wf_name, len(widgets), verification
+
+
+def compile_project_to_bin(
+    project: WatchFaceProject,
+    output_path: str | Path,
+    *,
+    profile: DeviceProfile | None = None,
+    base_dir: Path | None = None,
+) -> CompileResult:
+    """Compile a WatchFaceProject, verify round-trip structure, and write `.bin`/`.face`."""
+    raw, wf_id, wf_name, widget_count, verification = compile_project_bytes(
+        project,
+        profile=profile,
+        base_dir=base_dir,
+    )
+    target = Path(output_path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(raw)
+    return CompileResult(
+        output_path=target,
+        byte_size=len(raw),
+        watchface_id=wf_id,
+        watchface_name=wf_name,
+        widget_count=widget_count,
+        experimental=not verification.flash_ready,
+        verification=verification,
+    )
+
+
+def _main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description="Compile a .rwfs project into an experimental 5A A5 34 12 .bin container."
+    )
+    parser.add_argument("project_path", type=Path, help="Input .rwfs project file")
+    parser.add_argument("output_path", type=Path, help="Output .bin / .face file")
+    args = parser.parse_args(argv)
+
+    project = load_project(args.project_path)
+    result = compile_project_to_bin(
+        project,
+        args.output_path,
+        base_dir=args.project_path.parent,
+    )
+    payload = asdict(result)
+    payload["output_path"] = str(result.output_path)
+    print(json.dumps(payload, indent=2, ensure_ascii=False))
+    return 0 if result.verification.structural_valid else 1
+
+
+if __name__ == "__main__":
+    sys.exit(_main())

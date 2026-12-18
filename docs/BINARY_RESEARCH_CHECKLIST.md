@@ -1,42 +1,40 @@
 # รายการตรวจสอบงานวิจัยโครงสร้าง Binary (BINARY RESEARCH CHECKLIST)
 
-ปรับปรุงล่าสุด: 2026-12-18 08:05 (Asia/Bangkok, UTC+7)
+ปรับปรุงล่าสุด: 2026-12-18 10:45 (Asia/Bangkok, UTC+7)
 
-เอกสารนี้ใช้ติดตามสถานะการวิเคราะห์โครงสร้างไฟล์ `.bin` ของ **Xiaomi Redmi Watch 5 Lite** อย่างเป็นระบบ โดยห้ามสรุปว่าข้อใดผ่านจนกว่าจะมีหลักฐานจากไฟล์อ้างอิงที่ถูกต้องและการทดสอบจริง
+เอกสารนี้ใช้ติดตามสถานะการวิเคราะห์โครงสร้างไฟล์ `.bin` / `.face` ของ **Xiaomi Redmi Watch 5 Lite** อย่างเป็นระบบ
 
 ---
 
 ## 1. การตรวจสอบแหล่งข้อมูลสาธารณะและใบอนุญาต
 
-- [x] ค้นหาเอกสารสาธารณะของ `small2cats/xiaomi-watchface-toolkit`
-  - **ผลการตรวจสอบ (2026-12-18):** ไม่พบ Repository สาธารณะ `github.com/small2cats/xiaomi-watchface-toolkit` จากการค้นหา (อาจถูกลบ เปลี่ยนชื่อ หรือเป็น private) — บันทึกไว้เพื่อไม่ให้โมเดลถัดไปสมมติว่ามีไฟล์ `FORMAT_SPEC.md` จากแหล่งดังกล่าว
-- [x] สำรวจข้อมูลสาธารณะเกี่ยวกับสถาปัตยกรรม Xiaomi HyperOS/RTOS Watch Face (410 × 502, Device Type 3652, Protobuf BLE) โดยไม่คัดลอกโค้ด GPL-3.0
-- [ ] รวบรวมไฟล์ `.bin` อ้างอิงของ Redmi Watch 5 Lite ที่ผู้ใช้มีสิทธิ์ใช้งานอย่างถูกต้อง (เก็บไว้ในโฟลเดอร์ `device_dumps/` ในเครื่องเท่านั้น ห้าม Commit ไฟล์ที่ไม่มีสิทธิ์เผยแพร่)
+- [x] ค้นหาเอกสารสาธารณะของ `small2cats/xiaomi-watchface-toolkit` (ไม่พบ Repository สาธารณะดังกล่าว ณ วันที่ 2026-12-18)
+- [x] รวบรวมไฟล์อ้างอิงจริงของ Redmi Watch 5 Lite ไว้ใน `device_dumps/` ภายในเครื่อง (ไม่ Commit ขึ้น GitHub):
+  - `device_dumps/CleanFace.face` (159,108 ไบต์)
+  - `device_dumps/CleanFaceKms.face` (724,424 ไบต์)
 
 ## 2. การวิเคราะห์โครงสร้าง Container และ Header
 
-- [ ] ยืนยัน Magic Bytes ของไฟล์ `.bin` สำหรับ Redmi Watch 5 Lite (เช่น `5A A5 34 12` หรือ Magic อื่น)
-- [ ] ระบุขนาด Header และ Byte Order (Little-Endian / Big-Endian)
-- [ ] ระบุตำแหน่ง Version, Device Type (`3652`?), Flags, Payload Size
-- [ ] ระบุตำแหน่งและอัลกอริทึม Checksum (Adler-32 / CRC32 / อื่น ๆ) และช่วงข้อมูลที่คำนวณ Checksum
+- [x] ยืนยัน Magic Bytes ของไฟล์ Redmi Watch 5 Lite: `5A A5 34 12` (`0x1234A55A` LE)
+- [x] ระบุขนาด File Header (`172` ไบต์) และ Byte Order (Little-Endian สำหรับ Container, Big-Endian สำหรับหัวเฟรมภาพ)
+- [x] ระบุตำแหน่ง Watchface ID (`0x0028`, 64B), Watchface Name (`0x0068`, 64B) และ `preview_offset` (`0x0020`)
+- [ ] ยืนยัน Checksum ของ Container (หากมีในส่วนท้ายหรือโปรโตคอลส่งไฟล์)
 
 ## 3. การวิเคราะห์ Resource Table และ Screen Descriptors
 
-- [ ] โครงสร้างตาราง Resource Pointers / Offsets / Lengths
-- [ ] โครงสร้าง Layout Descriptor (JSON manifest ภายใน หรือ Binary widget descriptors)
-- [ ] การอ้างอิง Preview Thumbnail และขนาดที่ Firmware ต้องการ
-- [ ] การแยก Resource ของ Active Mode และ AOD Mode
+- [x] ระบุโครงสร้าง Screen Header (`0x00AC`), Widget Layout Table (`0x0100`, รายการละ 16 ไบต์) และพิกัด `(x, y)` บนจอ 410 × 502
+- [x] ระบุโครงสร้าง Image Array Header (`0x28`, `width`, `height`, `frame_count`, `frame_sizes`)
+- [x] ระบุโครงสร้าง Preview Block (`0x00000C28`, `244 × 298`, `data_size`)
+- [ ] ยืนยันโครงสร้าง AOD Screen (`screen_count = 2`) จากไฟล์ตัวอย่างที่มี AOD
 
 ## 4. การวิเคราะห์ Image Encoding และ Compression
 
-- [ ] รูปแบบพิกเซลของภาพ (RGB565, ARGB8565, ARGB8888, Indexed Palette ฯลฯ)
-- [ ] อัลกอริทึมบีบอัด (Uncompressed, RLE, LZ4, zlib หรือ proprietary)
-- [ ] ข้อจำกัด Alignment (เช่น 4-byte / 16-byte / 32-byte alignment)
-- [ ] ข้อจำกัดขนาด Flash และ RAM สูงสุดของหน้าปัด
+- [x] ระบุหัวเฟรมภาพ `43 08 20 00` + ตารางสี Palette (32-bit ต่อสี)
+- [ ] ถอดรหัสและทวนสอบอัลกอริทึมบีบอัดสตรีมพิกเซล (`bd f7 00 8c ...` MSB-first) ให้ได้ Byte-for-byte
+- [ ] ทดสอบกับไฟล์อ้างอิงที่รู้พิกเซลต้นฉบับ (เช่น ภาพสีเดียว 4×4) เพื่อยืนยัน Encoder 100%
 
 ## 5. การทวนสอบ (Verification)
 
-- [x] สร้าง Binary Parser Prototype (`compiler/parser.py`) และ Verifier (`compiler/verifier.py`)
-- [x] สร้าง Synthetic Binary Fixtures และรัน `pytest` ผ่าน 100%
-- [ ] ทดสอบ Parse ไฟล์ `.bin` จริงของ Redmi Watch 5 Lite แบบ Read-only โดยไม่แก้ไฟล์ต้นฉบับ
-- [ ] ทดสอบ Byte-for-byte Round-trip (`parse -> re-encode -> compare`) กับไฟล์อ้างอิงจริง (Phase 3)
+- [x] อัปเดต `compiler/parser.py` และ `compiler/verifier.py` ให้ Parse และตรวจความถูกต้องเชิงโครงสร้างของ `5A A5 34 12` ได้จริงบน `CleanFace.face` และ `CleanFaceKms.face`
+- [x] พัฒนาโครงสร้าง Phase 3 (`compiler/compression.py`, `compiler/container.py`, `compiler/encoder.py`) พร้อม Round-trip Tests
+- [ ] ทดสอบแฟลชไฟล์ `.bin` จาก Phase 3 Compiler ลงบน Redmi Watch 5 Lite จริง (ต้องผ่านการยืนยัน codec ภาพก่อน)

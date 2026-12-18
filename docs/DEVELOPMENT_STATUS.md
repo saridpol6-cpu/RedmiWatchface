@@ -1,69 +1,47 @@
 # สถานะการพัฒนาอย่างเป็นทางการ (DEVELOPMENT STATUS)
 
-ปรับปรุงล่าสุด: 2026-12-18 09:28 (Asia/Bangkok, UTC+7)
+ปรับปรุงล่าสุด: 2026-12-18 10:47 (Asia/Bangkok, UTC+7)
 
 - **Repository:** https://github.com/saridpol6-cpu/RedmiWatchface
 - **Branch:** `main`
-- **Base Commit ก่อนจบ Milestone นี้:** `4eab08fec7706ed84a2e353b5c2e65e2328fb5d2` (Phase 1 Foundation)
-- **Phase ปัจจุบัน:** **PHASE 2 — Desktop Editor MVP (เสร็จสมบูรณ์ / Verified)** พร้อมรอข้อมูลและไฟล์ `.bin` อ้างอิงจากอุปกรณ์ Redmi Watch 5 Lite จริงเพื่อปิดรายการวิจัย Phase 1 และเริ่ม Phase 3 Native Compiler
+- **Base Commit ก่อนจบ Milestone นี้:** `b161a2ec04fb48945890d4db930bda538b4bad8d` (Phase 2 Desktop Editor MVP)
+- **Phase ปัจจุบัน:** **PHASE 3 — Native Compiler (Container & Experimental Encoder เสร็จแล้ว / รอยืนยัน Pixel Bitstream & ทดสอบบนนาฬิกาจริง)**
 
 ---
 
 ## 1. งานที่เสร็จแล้ว (Completed)
 
-### Phase 1 — Foundation & Binary Research Prototype
-1. โครงสร้างโครงการ Python 3.11+, GitHub Actions CI, `.gitignore`, `.env.example` และเอกสารภาษาไทยครบชุด
-2. โมดูล `device/` (`redmi_watch_5_lite.py`, `device_profiles.json`), `project/` (`.rwfs` Schema v1.0.0, Loader, Saver, Validator + Starter Template), `compiler/` (Read-only Binary Parser Prototype + Structural Verifier) และ `installer/` (Research Mode guardrails)
+### Phase 1 & Phase 2
+1. โครงสร้างโครงการ, Device Profile, `.rwfs` Schema v1.0.0, Read-only Binary Parser, Installer Research Mode Guardrails
+2. Desktop Editor MVP (`PySide6-Essentials` Dark UI, 410×502 Canvas, 11 Components, Pillow Preview Engine, Undo/Redo, Align/Distribute, Autosave, Diagnostics)
 
-### Phase 2 — Desktop Editor MVP
-3. พัฒนา Preview Engine แบบ Headless ด้วย Pillow (`renderer/`) รองรับการเรนเดอร์ขนาดจริง 410 × 502 ทั้ง Active Mode และ AOD Mode, จำลองข้อมูลเวลา/แบตเตอรี่/ก้าว/แคลอรี่/ชีพจร, คำนวณ `compute_lit_pixel_ratio` และนำเข้ารูปภาพ PNG/JPEG/BMP รวมถึงฟอนต์ TTF/OTF แบบฝัง Base64 Data URI ใน `.rwfs`
-4. พัฒนา Component Catalog & Factories ครบ 11 ประเภท (`components/registry.py`)
-5. พัฒนา `EditorDocument` (`designer/document.py` — Undo/Redo 200 ขั้น), เครื่องมือ Align & Distribute (`designer/tools.py`), ระบบ Diagnostics (`designer/diagnostics.py`) และระบบบันทึกสำรองอัตโนมัติ `AutosaveManager` (`designer/autosave.py`)
-6. พัฒนาแอปพลิเคชัน Windows Desktop ด้วย `PySide6-Essentials` (`app/main.py`, `app/window.py`, `app/settings.py`, `app/theme/dark.py`) พร้อม `CanvasView` 410 × 502, `LayersPanel`, `PropertiesPanel`, `ComponentPalette`, `SimulationPanel`, `AssetsPanel`, `DiagnosticsPanel`, การส่งออกภาพ PNG และการเปิดดูรายงานตรวจสอบไฟล์ `.bin` แบบ Read-only
-7. เขียนและรันชุดทดสอบอัตโนมัติรวม **22 tests** (รวม Offscreen PySide6 UI test) ผ่านทั้งหมด 100%
+### Phase 3 — Binary Reverse Engineering & Container Compiler
+3. วิเคราะห์ไฟล์อ้างอิงจริงของ Redmi Watch 5 Lite (`device_dumps/CleanFace.face` และ `device_dumps/CleanFaceKms.face` — ไม่ Commit ขึ้น GitHub) ยืนยันโครงสร้าง `5A A5 34 12` Container, Screen Header, Widget Table `0x0100`, พิกัด `(x, y)` และ Preview Block (`244×298`)
+4. อัปเกรด `compiler/parser.py` และ `compiler/verifier.py` ให้ Parse และตรวจโครงสร้าง `5A A5 34 12` ได้จริง (`structural_valid=True` บนไฟล์อ้างอิงทั้งสองไฟล์)
+5. พัฒนา `compiler/container.py`, `compiler/compression.py` และ `compiler/encoder.py` (แปลง `.rwfs` เป็น `5A A5 34 12` พร้อม Round-trip Verification อัตโนมัติ, `flash_ready=False`, `experimental=True`)
+6. เชื่อมเมนู **Compile → ส่งออก Container 5A A5 34 12 (.bin/.face) [Experimental]…** ใน `app/window.py`
+7. เพิ่มชุดทดสอบ `tests/test_compiler_phase3.py` รวมเป็น **26 tests** ผ่านทั้งหมด
 
 ---
 
-## 2. คำสั่งติดตั้ง รันโปรแกรม และผลการทดสอบล่าสุด
+## 2. คำสั่งทดสอบและผลการทดสอบล่าสุด
 
-- **คำสั่งติดตั้ง:**
-  ```powershell
-  python -m venv .venv
-  .\.venv\Scripts\python.exe -m pip install -e ".[ui,dev]"
-  ```
-- **คำสั่งเปิดโปรแกรม Desktop Editor:**
-  ```powershell
-  .\.venv\Scripts\python.exe -m app.main
-  ```
-- **คำสั่งทดสอบ:**
-  ```powershell
-  .\.venv\Scripts\python.exe -m ruff check .
-  .\.venv\Scripts\python.exe -m pytest
-  ```
-- **ผลการทดสอบ (2026-12-18 09:28 UTC+7, Python 3.11.9, Windows):**
-  - `ruff check .` -> **PASS** (`All checks passed!`)
-  - `pytest` -> **PASS** (`22 passed in 1.12s`)
+- `.\.venv\Scripts\python.exe -m ruff check .` -> **PASS** (`All checks passed!`)
+- `$env:QT_QPA_PLATFORM="offscreen"; .venv\Scripts\python.exe -m pytest` -> **PASS** (`26 passed in 1.69s`)
 
 ---
 
 ## 3. ปัญหาและข้อจำกัดที่ยังค้าง (Blockers & Open Items)
 
-1. **รอข้อมูลและไฟล์อ้างอิงจากอุปกรณ์ Redmi Watch 5 Lite จริง (Physical Device Required สำหรับ Phase 3):**
-   - ต้องให้ผู้ใช้กรอกเวอร์ชัน Firmware, Model Number และยืนยันความละเอียด/Device Type ใน `docs/DEVICE_PROFILE_TEMPLATE.md`
-   - ต้องมีไฟล์ `.bin` อ้างอิงของ Redmi Watch 5 Lite ที่ผู้ใช้มีสิทธิ์ใช้งาน (วางใน `device_dumps/` ภายในเครื่อง ห้าม Commit) เพื่อวิเคราะห์ Byte Offset, Resource Table, Pixel Format และ Compression จริงก่อนสร้าง Native Encoder ใน Phase 3
-2. **Bluetooth Transfer Protocol (Phase 4):**
-   - ยังอยู่ใน Research Mode จนกว่าจะพิสูจน์ขั้นตอน Xiaomi Protobuf BLE ที่ปลอดภัยและได้รับอนุญาต
-3. **ใบอนุญาต (`LICENSE`):**
-   - รอเจ้าของโครงการระบุใบอนุญาตที่ต้องการ
+1. **Pixel Bitstream Codec (`0x43 0x08 0x20 0x00`):** สตรีมบีบอัดที่ขึ้นต้นด้วย `bd f7 00 8c` (102-byte fixed prefix + MSB-first variable-bit codes) ยังถอดรหัสไม่ครบ 100% จึงยังตั้ง `flash_ready=False`
+2. **รอข้อมูลตัวเรือนจริง & การทดสอบบน Redmi Watch 5 Lite:** กรอก Model Number / Firmware Version ใน `docs/DEVICE_PROFILE_TEMPLATE.md`
+3. **Bluetooth Transfer Protocol (Phase 4):** ล็อกอยู่ใน Research Mode
+4. **ใบอนุญาต (`LICENSE`):** รอเจ้าของโครงการเลือกใบอนุญาต
 
 ---
 
 ## 4. ขั้นตอนถัดไป (Next Actions)
 
-1. **เมื่อผู้ใช้มีไฟล์ `.bin` จริงของ Redmi Watch 5 Lite (ความสำคัญสูงสุดสำหรับ Phase 3 — แนะนำโมเดลสายวิเคราะห์/Carbon):**
-   - วางไฟล์ใน `device_dumps/` (ไม่ถูก commit) แล้ววิเคราะห์โครงสร้าง Header, Resource Pointers, Image Pixel Encoding และ Compression
-   - อัปเดต `docs/BINARY_FORMAT_SPEC.md` และ `docs/BINARY_RESEARCH_CHECKLIST.md`
-   - พัฒนา `compiler/container.py`, `compiler/encoder.py`, `compiler/compression.py` พร้อม Round-trip Verification (`compile -> parse -> verify`)
-2. **งานปรับปรุง UX และความพร้อมใช้งานต่อเนื่อง (ทำคู่ขนานได้ — เหมาะกับ Hydrogen/Carbon):**
-   - เพิ่มคู่มือการใช้งานเบื้องต้น `docs/USER_GUIDE.md` ภาษาไทยสำหรับ Desktop Editor
-   - เพิ่มฟีเจอร์เสริมใน Editor เช่น Copy/Paste ข้ามโหมด Active <-> AOD, เทมเพลตตัวอย่างเพิ่มเติม (เช่น Analog Watch Face 410 × 502) และการปรับขนาดหลายทิศทาง
+1. **ปิด Phase 3 Pixel Codec:** ถอดรหัสสตรีม `bd f7 00 8c` ใน `0x43 0x08` ให้ได้ Byte-for-byte กับ `CleanFace.face` และทดสอบเปิด/แสดงผลบน Redmi Watch 5 Lite จริง
+2. **Phase 4 — Bluetooth Installer Research:** ศึกษา Xiaomi Protobuf BLE ที่ปลอดภัยและได้รับอนุญาต
+3. **Phase 5 — Integration & Release:** จัดทำ `docs/USER_GUIDE.md`, `docs/TEST_REPORT.md` และ Windows executable build ด้วย PyInstaller

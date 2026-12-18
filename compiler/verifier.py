@@ -91,13 +91,40 @@ def verify_binary_report(
                         f"Resource {curr[2]} (offset {curr[0]}) overlaps resource {prev[2]} "
                         f"(ends at {prev[1]})."
                     )
+    elif report.detected_format == "xiaomi_rtos_candidate":
+        container = report.xiaomi_container
+        if container is None:
+            errors.append("Missing parsed 5A A5 34 12 Xiaomi container summary.")
+        else:
+            if container.widget_count != len(container.widgets):
+                errors.append(
+                    f"Widget count mismatch: header={container.widget_count}, "
+                    f"parsed={len(container.widgets)}."
+                )
+            if container.preview is None:
+                errors.append("Missing preview block at preview_offset.")
+            elif container.preview.offset + 12 + container.preview.data_size != report.file_size:
+                preview_end = container.preview.offset + 12 + container.preview.data_size
+                errors.append(
+                    f"Preview block end ({preview_end}) "
+                    f"does not match file size ({report.file_size})."
+                )
+            for widget in container.widgets:
+                if widget.x >= expected_width or widget.y >= expected_height:
+                    warnings.append(
+                        f"Widget {widget.index} origin ({widget.x}, {widget.y}) is outside "
+                        f"{expected_width}x{expected_height}."
+                    )
     else:
         warnings.append(
             "Native binary structure for Redmi Watch 5 Lite is not yet verified; "
             "structural validation is limited to raw inspection."
         )
 
-    structural_valid = len(errors) == 0 and report.detected_format == "rwfs_research_fixture"
+    structural_valid = len(errors) == 0 and report.detected_format in (
+        "rwfs_research_fixture",
+        "xiaomi_rtos_candidate",
+    )
     flash_ready = structural_valid and report.native_verified
     return BinaryVerificationResult(
         structural_valid=structural_valid,

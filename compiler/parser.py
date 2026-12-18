@@ -23,6 +23,8 @@ from typing import Literal
 
 from construct import Bytes, Int16ul, Int32ul, Struct
 
+from compiler.container import XiaomiContainerSummary, parse_xiaomi_container
+
 XIAOMI_RTOS_CANDIDATE_MAGIC = b"\x5a\xa5\x34\x12"
 RWFS_RESEARCH_MAGIC = b"RWFS"
 PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
@@ -95,6 +97,7 @@ class BinaryInspectionReport:
     sha256_full: str
     embedded_png_offsets: list[int] = field(default_factory=list)
     research_header: ResearchContainerHeader | None = None
+    xiaomi_container: XiaomiContainerSummary | None = None
     resources: list[ResourceEntry] = field(default_factory=list)
     payload_adler32_computed: int | None = None
     warnings: list[str] = field(default_factory=list)
@@ -212,9 +215,15 @@ def inspect_binary_bytes(data: bytes, source_name: str = "<memory>") -> BinaryIn
         )
 
     if magic == XIAOMI_RTOS_CANDIDATE_MAGIC:
+        xiaomi_summary: XiaomiContainerSummary | None = None
+        try:
+            xiaomi_summary = parse_xiaomi_container(data)
+            warnings.extend(xiaomi_summary.warnings)
+        except ValueError as exc:
+            warnings.append(f"Failed to parse 5A A5 34 12 container: {exc}")
         warnings.append(
-            "Detected Xiaomi RTOS candidate magic (5A A5 34 12). "
-            "Exact Redmi Watch 5 Lite resource table offsets are still unverified."
+            "Xiaomi RTOS container (5A A5 34 12) parsed. Inner 0x43 0x08 pixel bitstream "
+            "and physical watch flashing remain unverified until tested on Redmi Watch 5 Lite."
         )
         return BinaryInspectionReport(
             source_name=source_name,
@@ -226,6 +235,7 @@ def inspect_binary_bytes(data: bytes, source_name: str = "<memory>") -> BinaryIn
             crc32_full=crc32_full,
             sha256_full=sha256_full,
             embedded_png_offsets=png_offsets,
+            xiaomi_container=xiaomi_summary,
             warnings=warnings,
         )
 
