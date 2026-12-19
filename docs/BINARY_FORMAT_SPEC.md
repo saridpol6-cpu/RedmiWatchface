@@ -1,6 +1,6 @@
 # ข้อกำหนดโครงสร้างไฟล์ Binary (BINARY FORMAT SPECIFICATION)
 
-ปรับปรุงล่าสุด: 2026-12-19 13:44 (Asia/Bangkok, UTC+7)
+ปรับปรุงล่าสุด: 2026-12-19 13:55 (Asia/Bangkok, UTC+7)
 
 > **สถานะปัจจุบัน:** โครงสร้าง Container (`5A A5 34 12` Header, Screen Header, Widget Table, Element Tables, Image Array Header และ Preview Block) **ได้รับการยืนยันจากไฟล์อ้างอิงจริงของ Redmi Watch 5 Lite (`CleanFace.face` และ `CleanFaceKms.face`) แล้ว**
 >
@@ -47,7 +47,11 @@
 - `widget_count == count_0x02 + count_0x07` (`17 = 6 + 11`, `21 = 8 + 13`)
 - ลำดับบล็อก: `File Header (172B)` → `Screen Header (84B)` → `Widget Index (0x0100)` → `table_0x02` → `table_0x03` → `table_0x07` → `widget_placements` → `value_descriptors` → `0x02 image blocks` → `0x03 image arrays` → `preview_block` (`preview_offset..EOF`)
 - `CleanFace.face` และ `CleanFaceKms.face` ใช้ `watchface_id = "167210065"` และ `screen_count = 1` เหมือนกันทั้งคู่
-- ทุกเฟรมภาพ (`0x02`, `0x03`, `preview`) ใน `CleanFace.face` ใช้ `0x28 0x0C 0x00 0x00` + `43 08 20 00` และมี **prefix คงที่ 102 ไบต์** (`bd f7 00 8c ... fd 35`) เหมือนกัน **80/80 เฟรม** (6× `0x02` + 73× `0x03` + 1× `preview`)
+- ทุกเฟรมภาพ (`0x02`, `0x03`, `preview`) ใน `CleanFace.face` และ `CleanFaceKms.face` ใช้ `0x28 0x0C 0x00 0x00` + `43 08 20 00` และมี **prefix คงที่ 102 ไบต์** (`bd f7 00 8c ... fd 35`) เหมือนกัน **426/426 เฟรม** (`CleanFace` 80/80, `CleanFaceKms` 346/346)
+- **หลักฐานจากเฟรมสีเดียว (`pal=1`, pure `0x00`) ใน `CleanFaceKms.face`:**
+  - `0xf37c` (`36×73 = 2,628` zeros): `tail = 26B`, มีบล็อกซ้ำขนาด `136 bits (17B)` จำนวน **1 บล็อก** + remainder
+  - `0xa01c` (`54×132 = 7,128` zeros): `tail = 66B`, มีบล็อกซ้ำขนาด `136 bits (17B)` จำนวน **3 บล็อก** + remainder
+  - บล็อก `136 bits` (`7e f4 fc e8 f9 d1 f3 a3 e7 47 cf 8f 9e 1f 3d 3f 7a`) แทนศูนย์ประมาณ `2,048` พิกเซล (รหัสซ้ำช่วง `15` บิต MSB-first) — ยังต้องถอดโครงสร้างตาราง `102B` prefix และทดสอบ pixel-exact round-trip
 
 ### 1.3 Widget Layout Table (เริ่มต้นที่ `0x0100`, รายการละ 16 ไบต์)
 

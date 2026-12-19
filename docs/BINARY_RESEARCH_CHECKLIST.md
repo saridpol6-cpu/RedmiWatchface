@@ -1,6 +1,6 @@
 # รายการตรวจสอบงานวิจัยโครงสร้าง Binary (BINARY RESEARCH CHECKLIST)
 
-ปรับปรุงล่าสุด: 2026-12-19 13:44 (Asia/Bangkok, UTC+7)
+ปรับปรุงล่าสุด: 2026-12-19 13:55 (Asia/Bangkok, UTC+7)
 
 เอกสารนี้ใช้ติดตามสถานะการวิเคราะห์โครงสร้างไฟล์ `.bin` / `.face` ของ **Xiaomi Redmi Watch 5 Lite** อย่างเป็นระบบ
 
@@ -34,7 +34,8 @@
 - [x] ยืนยันตำแหน่งตาราง `0x03` Image Array (`0xC8 = count_0x03`, `0xCC = offset_0x03`) และกฎ `widget_count == count_0x02 + count_0x07`
 - [x] ทดสอบเปิด **`CleanFace.bin`** (`device_dumps/CleanFace.face`) บน **Redmi Watch 5 Lite (`M2352W1`, `v5.2.154`)** ผ่าน Gadgetbridge: **เปิดติดแสดงผลจริง**
 - [x] ทดสอบส่ง `Bento Health 410x502.bin` (Compiler รุ่นเก่า): **FAILED (รีบูท)** และ `RWFS_Probe1.bin` (`id/name` ใหม่): **FAILED (ค้างระหว่างอัปโหลด)**
-- [ ] ถอดรหัสสตรีม `43 08 20 00` (`bd f7 00 8c ... fd 35` 102-byte shared prefix ใน 80/80 เฟรม) ให้ได้ Byte-for-byte
+- [x] ยืนยัน `426/426` เฟรม (`CleanFace` 80/80 + `CleanFaceKms` 346/346) ใช้ `102B` prefix `bd f7 00 8c ... fd 35` เดียวกันทั้งหมด และแยก Rosetta Stone เฟรม `pal=1` (`36×73`, `54×132`) พร้อมบล็อก `136-bit` repeat ได้แล้ว
+- [ ] ถอดรหัสสตรีม `43 08 20 00` (`bd f7 00 8c ... fd 35` 102-byte shared prefix) ให้ได้ Byte-for-byte
 - [ ] ทดสอบกับไฟล์อ้างอิงที่รู้พิกเซลต้นฉบับ (เช่น ภาพสีเดียว 4×4) เพื่อยืนยัน Encoder 100%
 
 ## 5. การทวนสอบ (Verification)
