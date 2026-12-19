@@ -1,6 +1,6 @@
 # ข้อกำหนดโครงสร้างไฟล์ Binary (BINARY FORMAT SPECIFICATION)
 
-ปรับปรุงล่าสุด: 2026-12-18 10:45 (Asia/Bangkok, UTC+7)
+ปรับปรุงล่าสุด: 2026-12-19 13:44 (Asia/Bangkok, UTC+7)
 
 > **สถานะปัจจุบัน:** โครงสร้าง Container (`5A A5 34 12` Header, Screen Header, Widget Table, Element Tables, Image Array Header และ Preview Block) **ได้รับการยืนยันจากไฟล์อ้างอิงจริงของ Redmi Watch 5 Lite (`CleanFace.face` และ `CleanFaceKms.face`) แล้ว**
 >
@@ -37,9 +37,17 @@
 | `0x00B0` | 4 | `uint32` | `widget_count` | จำนวน Widget ทั้งหมด (`17` / `21`) |
 | `0x00B4` | 4 | `uint32` | `widget_table_offset` | `0x0100` |
 | `0x00B8` | 4 | `uint32` | `reserved` | `0` |
-| `0x00BC` | 8 | `(uint32, uint32)` | `digit_table` | `(offset, count)` ของรายการประเภท `0x02` (`(0x210, 6)` / `(0x250, 8)`) |
-| `0x00C4` | 8 | `(uint32, uint32)` | `image_elem_table` | `(offset, count)` |
-| `0x00E4` | 8 | `(uint32, uint32)` | `value_table` | `(offset, count)` ของรายการประเภท `0x07` (`(0x2D0, 11)` / `(0x340, 13)`) |
+| `0x00BC` | 8 | `(uint32, uint32)` | `image_table_0x02` | `(offset, count_0x02)` ของรายการรูปเดี่ยว `0x02` (`(0x210, 6)` / `(0x250, 8)`) |
+| `0x00C4` | 8 | `(uint32, uint32)` | `image_array_count` | `(image_table_0x02_offset, count_0x03)` (`(0x210, 6)` / `(0x250, 7)`) |
+| `0x00CC` | 8 | `(uint32, uint32)` | `image_array_table_0x03` | `(offset_0x03, 0)` ของตาราง Image Array `0x03` (`0x270` / `0x2D0`) |
+| `0x00E4` | 8 | `(uint32, uint32)` | `value_table_0x07` | `(offset, count_0x07)` ของรายการประเภท `0x07` (`(0x2D0, 11)` / `(0x340, 13)`) |
+| `0x00F4` | 8 | `(uint32, uint32)` | `widget_placements` | `(offset, 0)` และ `0x00FC = offset` (`0x380` / `0x410`) |
+
+**กฎการจัดเรียงและ Alignment ที่ยืนยันครบทั้ง 2 ไฟล์ (`0 gaps, 0 overlaps, 4-byte aligned`):**
+- `widget_count == count_0x02 + count_0x07` (`17 = 6 + 11`, `21 = 8 + 13`)
+- ลำดับบล็อก: `File Header (172B)` → `Screen Header (84B)` → `Widget Index (0x0100)` → `table_0x02` → `table_0x03` → `table_0x07` → `widget_placements` → `value_descriptors` → `0x02 image blocks` → `0x03 image arrays` → `preview_block` (`preview_offset..EOF`)
+- `CleanFace.face` และ `CleanFaceKms.face` ใช้ `watchface_id = "167210065"` และ `screen_count = 1` เหมือนกันทั้งคู่
+- ทุกเฟรมภาพ (`0x02`, `0x03`, `preview`) ใน `CleanFace.face` ใช้ `0x28 0x0C 0x00 0x00` + `43 08 20 00` และมี **prefix คงที่ 102 ไบต์** (`bd f7 00 8c ... fd 35`) เหมือนกัน **80/80 เฟรม** (6× `0x02` + 73× `0x03` + 1× `preview`)
 
 ### 1.3 Widget Layout Table (เริ่มต้นที่ `0x0100`, รายการละ 16 ไบต์)
 
