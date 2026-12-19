@@ -1,6 +1,6 @@
 # สถานะการพัฒนาอย่างเป็นทางการ (DEVELOPMENT STATUS)
 
-ปรับปรุงล่าสุด: 2026-12-19 10:52 (Asia/Bangkok, UTC+7)
+ปรับปรุงล่าสุด: 2026-12-19 11:17 (Asia/Bangkok, UTC+7)
 
 - **Repository:** https://github.com/saridpol6-cpu/RedmiWatchface
 - **Branch:** `main`
@@ -30,6 +30,7 @@
 10. แก้ไข `.gitignore` (`!installer/pairing.py`) และคืนไฟล์ `installer/pairing.py` เข้าสู่ Repository เพื่อไม่ให้ Fresh Clone / CI ล้มเหลวด้วย `ModuleNotFoundError`
 11. เพิ่ม `"0000fdaa"` ใน `XIAOMI_CANDIDATE_SERVICE_PREFIXES` (`installer/bluetooth.py`) พร้อมอัปเดต `tests/test_installer_ble.py`
 12. จัดทำรายงานผลการทดสอบ [docs/TEST_REPORT.md](TEST_REPORT.md) และยืนยัน BLE adapter บนเครื่องพัฒนา (`mode: ble`) แบบ Read-only
+13. แก้ไข `bthprops.cpl` 64-bit `HANDLE` ใน `installer/bluetooth.py`, เพิ่ม GAP `device_name` (`0x2A00`), และบันทึกข้อมูลเครื่องจริง `M2352W1` / `v5.2.154` ใน [docs/DEVICE_PROFILE_TEMPLATE.md](DEVICE_PROFILE_TEMPLATE.md) (คง `firmware_version: null` ในโค้ด)
 
 ---
 

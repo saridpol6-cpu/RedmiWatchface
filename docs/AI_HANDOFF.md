@@ -1,6 +1,6 @@
 # บันทึกส่งต่องานระหว่างโมเดล AI (AI HANDOFF)
 
-- **วันที่และเวลาจริง:** 2026-12-19 10:52 (Asia/Bangkok, UTC+7)
+- **วันที่และเวลาจริง:** 2026-12-19 11:17 (Asia/Bangkok, UTC+7)
 - **โมเดลที่ใช้ใน Session นี้:** Gemini Helium (Medium)
 - **Repository:** https://github.com/saridpol6-cpu/RedmiWatchface
 - **Branch:** `main`
@@ -16,6 +16,8 @@
 - ทดสอบสแกน BLE แบบ Read-only บนเครื่องพัฒนา (`mode: ble`, พบ 1 Xiaomi candidate ที่ใช้ SIG ID `0x038F` และ Service UUID `0000fdaa-0000-1000-8000-00805f9b34fb`, RSSI `-65`, ไม่บันทึก MAC Address และยังไม่เชื่อมต่อ GATT โดยไม่ได้รับการยืนยันจากผู้ใช้)
 - เพิ่ม `"0000fdaa"` ลงใน `XIAOMI_CANDIDATE_SERVICE_PREFIXES` (`installer/bluetooth.py`) และเพิ่ม assertion ใน `tests/test_installer_ble.py`
 - จัดทำรายงานผลการทดสอบ [docs/TEST_REPORT.md](TEST_REPORT.md) และปรับตัวเลข/ข้อมูลในเอกสารหลัก (`README.md`, `CHANGELOG.md`, `docs/DEVELOPMENT_STATUS.md`, `docs/AI_HANDOFF.md`) ให้ตรงความจริง
+- แก้ไข `bthprops.cpl` 64-bit `HANDLE` truncation ใน `installer/bluetooth.py` และเพิ่มการอ่าน GAP `device_name` (`0x2A00`) (commit `36048da`)
+- บันทึกข้อมูลยืนยันจาก **Redmi Watch 5 Lite** จริงของเจ้าของโครงการใน [docs/DEVICE_PROFILE_TEMPLATE.md](DEVICE_PROFILE_TEMPLATE.md): Model Number `M2352W1`, Firmware `v5.2.154` (คง `firmware_version: null` ใน `device/device_profiles.json` ตามนโยบายไม่ hardcode)
 
 ## 2. ไฟล์ที่สร้าง/แก้ไข
 

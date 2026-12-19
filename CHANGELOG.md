@@ -5,7 +5,12 @@
 ---
 
 ## ยังไม่ออกเวอร์ชัน (Unreleased)
-วันที่ปรับปรุง: 2026-12-19 10:52 (Asia/Bangkok, UTC+7)
+วันที่ปรับปรุง: 2026-12-19 11:17 (Asia/Bangkok, UTC+7)
+
+### บันทึกข้อมูลอุปกรณ์จริง & แก้ไข Bluetooth Classic 64-bit (2026-12-19 11:17 Asia/Bangkok, UTC+7)
+- บันทึกข้อมูลยืนยันจาก **Xiaomi Redmi Watch 5 Lite** เครื่องจริงของเจ้าของโครงการลงใน [docs/DEVICE_PROFILE_TEMPLATE.md](docs/DEVICE_PROFILE_TEMPLATE.md): Model Number `M2352W1`, Firmware `v5.2.154` *(คง `firmware_version: null` ใน `device/device_profiles.json` เพื่อไม่ hardcode เวอร์ชันในโค้ด)*
+- แก้ไข `scan_classic_bluetooth_devices` ใน `installer/bluetooth.py` (กำหนด `argtypes`/`restype` = `wintypes.HANDLE` สำหรับ `bthprops.cpl` บน Windows 64-bit) และเพิ่มการอ่าน GAP `device_name` (`0x2A00`)
+- บันทึกผลการสแกน Read-only BLE จริง: พบ Service ของ Xiaomi HyperOS (`0000fcc0`, `0000fdaa`, `e73e0001`) แต่ไม่มี Standard Device Information Service (`0x180A`) / Battery Service (`0x180F`)
 
 ### แก้ไข — Fresh-Clone Fix & BLE Discovery Update (2026-12-19 10:52 Asia/Bangkok, UTC+7)
 - แก้ไขปัญหา `ModuleNotFoundError: No module named 'installer.pairing'` เมื่อ Clone Repository ใหม่ (และบน GitHub Actions CI) โดยเพิ่ม `!installer/pairing.py` ใน `.gitignore` และนำ `installer/pairing.py` (`PairingReadiness`, `get_pairing_readiness`) กลับเข้าสู่ Git (ยังคงล็อก `pairing_supported=False`)
