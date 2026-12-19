@@ -1,10 +1,10 @@
 # สถานะการพัฒนาอย่างเป็นทางการ (DEVELOPMENT STATUS)
 
-ปรับปรุงล่าสุด: 2026-12-18 15:28 (Asia/Bangkok, UTC+7)
+ปรับปรุงล่าสุด: 2026-12-19 10:52 (Asia/Bangkok, UTC+7)
 
 - **Repository:** https://github.com/saridpol6-cpu/RedmiWatchface
 - **Branch:** `main`
-- **Base Commit ก่อนจบ Milestone นี้:** `b161a2ec04fb48945890d4db930bda538b4bad8d` (Phase 2 Desktop Editor MVP)
+- **Base Commit ก่อนจบ Milestone นี้:** `6fede6ecfa538e1dc362dc94b2a94758fc39aa79` (Phase 3 Software/Codec Complete)
 - **Phase ปัจจุบัน:** **PHASE 3 — Native Compiler (Software/Codec Complete: `5A A5 34 12` + RLE v1/v2 + Palette/BGRA ผ่าน Round-trip 35/35 tests)** และกำลังวิจัย Phase 4 Bluetooth Installer (Dual-Mode BLE/Classic) — รอทดสอบบน Redmi Watch 5 Lite จริง
 
 ---
@@ -26,12 +26,17 @@
 8. พัฒนา `installer/bluetooth.py` (Read-only BLE Scanner + Xiaomi/Redmi Classifier), `installer/pairing.py` (`get_pairing_readiness`), `installer/transfer.py` (`ensure_transfer_allowed` Guardrail) พร้อมเมนู **Install → ค้นหาอุปกรณ์ BLE (Research Mode — Read-only)…** ใน Desktop Editor
 9. เพิ่มชุดทดสอบ `tests/test_installer_ble.py` รวมเป็น **30 tests** ผ่านทั้งหมด
 
+### Fresh-Clone Integrity & Verification (2026-12-19)
+10. แก้ไข `.gitignore` (`!installer/pairing.py`) และคืนไฟล์ `installer/pairing.py` เข้าสู่ Repository เพื่อไม่ให้ Fresh Clone / CI ล้มเหลวด้วย `ModuleNotFoundError`
+11. เพิ่ม `"0000fdaa"` ใน `XIAOMI_CANDIDATE_SERVICE_PREFIXES` (`installer/bluetooth.py`) พร้อมอัปเดต `tests/test_installer_ble.py`
+12. จัดทำรายงานผลการทดสอบ [docs/TEST_REPORT.md](TEST_REPORT.md) และยืนยัน BLE adapter บนเครื่องพัฒนา (`mode: ble`) แบบ Read-only
+
 ---
 
 ## 2. คำสั่งทดสอบและผลการทดสอบล่าสุด
 
 - `.\.venv\Scripts\python.exe -m ruff check .` -> **PASS** (`All checks passed!`)
-- `$env:QT_QPA_PLATFORM="offscreen"; .venv\Scripts\python.exe -m pytest` -> **PASS** (`35 passed in 3.12s`, 0 warnings)
+- `$env:QT_QPA_PLATFORM="offscreen"; .\.venv\Scripts\python.exe -m pytest` -> **PASS** (`35 passed in 2.64s`, 0 warnings)
 
 ---
 

@@ -14,7 +14,7 @@ _T = TypeVar("_T")
 
 # Bluetooth SIG Company ID for Xiaomi Inc. (0x038F = 911)
 XIAOMI_COMPANY_ID = 0x038F
-XIAOMI_CANDIDATE_SERVICE_PREFIXES = ("0000fee0", "0000fee1", "0000fd70")
+XIAOMI_CANDIDATE_SERVICE_PREFIXES = ("0000fee0", "0000fee1", "0000fd70", "0000fdaa")
 XIAOMI_NAME_HINTS = ("redmi watch", "xiaomi", "mi watch", "watch 5")
 
 # Standard Bluetooth SIG Read-only Device Info & Battery Characteristics

@@ -40,6 +40,14 @@ def test_classify_ble_device_identifies_xiaomi_candidates() -> None:
     assert by_uuid.is_xiaomi_candidate is True
     assert "UUID" in by_uuid.match_reason
 
+    by_fdaa = classify_ble_device(
+        name=None,
+        address="11:22:33:44:55:88",
+        service_uuids=["0000FDAA-0000-1000-8000-00805F9B34FB"],
+    )
+    assert by_fdaa.is_xiaomi_candidate is True
+    assert "UUID" in by_fdaa.match_reason
+
     other = classify_ble_device(name="Random Speaker", address="99:88:77:66:55:44")
     assert other.is_xiaomi_candidate is False
 

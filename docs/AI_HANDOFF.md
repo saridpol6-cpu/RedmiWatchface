@@ -1,44 +1,46 @@
 # บันทึกส่งต่องานระหว่างโมเดล AI (AI HANDOFF)
 
-- **วันที่และเวลาจริง:** 2026-12-18 15:28 (Asia/Bangkok, UTC+7)
-- **โมเดลที่ใช้ใน Session นี้:** Gemini 4 Hydrogen (Medium) (ต่อยอดจาก Phase 2 ของ Gemini 4 Carbon)
+- **วันที่และเวลาจริง:** 2026-12-19 10:52 (Asia/Bangkok, UTC+7)
+- **โมเดลที่ใช้ใน Session นี้:** Gemini Helium (Medium)
 - **Repository:** https://github.com/saridpol6-cpu/RedmiWatchface
 - **Branch:** `main`
-- **Base Commit ก่อนจบ Session นี้:** `b161a2ec04fb48945890d4db930bda538b4bad8d`
-- **Phase / Milestone ปัจจุบัน:** **Phase 3 — Native Compiler (Software/Codec Complete, 35/35 tests PASS)** + Phase 4 Dual-Mode BLE/Classic Research
+- **Base Commit ก่อนจบ Session นี้:** `6fede6ecfa538e1dc362dc94b2a94758fc39aa79`
+- **Phase / Milestone ปัจจุบัน:** **Phase 3 — Native Compiler (Software/Codec Complete, `flash_ready=False`)** + **Phase 4 — Dual-Mode BLE/Classic Read-only Research** (`35/35 tests PASS`)
 
 ---
 
 ## 1. งานที่ทำเสร็จใน Session นี้
 
-- ดาวน์โหลดไฟล์ตัวอย่างสาธารณะของ Redmi Watch 5 Lite (`DarioIriberri/CleanFace` v1.0.0: `CleanFace.face` และ `CleanFaceKms.face`) ลงใน `device_dumps/` (ไม่ถูก commit)
-- ถอดโครงสร้าง Container `5A A5 34 12` (172-byte File Header, Watchface ID/Name, 84-byte Screen Header, Widget Table `0x0100`, พิกัด `(x, y)` และ 12-byte Preview Header `0x00000C28` ขนาด `244×298`) และอัปเดต `docs/BINARY_FORMAT_SPEC.md` + `docs/BINARY_RESEARCH_CHECKLIST.md`
-- สร้าง `compiler/container.py`, `compiler/compression.py`, `compiler/encoder.py` และอัปเกรด `compiler/parser.py` + `compiler/verifier.py` ให้ Parse และ Verify ไฟล์ `5A A5 34 12` จริงได้
-- เชื่อมเมนู Compile Experimental Container เข้ากับ `app/window.py`
-- ปิดงาน **Phase 3 Software/Codec** ใน `compiler/compression.py` (`encode_rle_v1/v2`, `decode_rle_v1/v2`, `encode_image_block`, `decode_image_block`) ตามสเปกเปิด MIT `band10-toolkit` พร้อมทดสอบ Pixel-Exact Round-trip ทั้ง Palette `0x10` (RLE v2) และ True-color BGRA `0x00` (RLE v1) ใน `tests/test_compiler_phase3.py` (รวมเป็น 35 tests ผ่านทั้งหมด)
-- เพิ่ม `tests/test_compiler_phase3.py` และรัน `ruff check .` + `pytest` ผ่าน 27/27 tests (0 warnings)
+- Clone Repository `saridpol6-cpu/RedmiWatchface` ลงที่ `e:\AntigravityEA\RedmiWatchface` ที่ Commit `6fede6e` และสร้าง Python 3.11.9 `.venv` พร้อมติดตั้ง `pip install -e ".[ble,ui,dev]"`
+- **พบและแก้ไขบั๊ก Fresh Clone สำคัญ:** กฎ `*pairing*` ใน `.gitignore` ทำให้ Git ไม่ได้ Commit `installer/pairing.py` ขึ้น GitHub จึงเพิ่ม `!installer/pairing.py` ใน `.gitignore` และสร้าง `installer/pairing.py` (`PairingReadiness`, `get_pairing_readiness`) กลับเข้าสู่ Repository (คงล็อก `pairing_supported=False`, `requires_device_auth=True`)
+- ทดสอบสแกน BLE แบบ Read-only บนเครื่องพัฒนา (`mode: ble`, พบ 1 Xiaomi candidate ที่ใช้ SIG ID `0x038F` และ Service UUID `0000fdaa-0000-1000-8000-00805f9b34fb`, RSSI `-65`, ไม่บันทึก MAC Address และยังไม่เชื่อมต่อ GATT โดยไม่ได้รับการยืนยันจากผู้ใช้)
+- เพิ่ม `"0000fdaa"` ลงใน `XIAOMI_CANDIDATE_SERVICE_PREFIXES` (`installer/bluetooth.py`) และเพิ่ม assertion ใน `tests/test_installer_ble.py`
+- จัดทำรายงานผลการทดสอบ [docs/TEST_REPORT.md](TEST_REPORT.md) และปรับตัวเลข/ข้อมูลในเอกสารหลัก (`README.md`, `CHANGELOG.md`, `docs/DEVELOPMENT_STATUS.md`, `docs/AI_HANDOFF.md`) ให้ตรงความจริง
 
 ## 2. ไฟล์ที่สร้าง/แก้ไข
 
-- แก้ไข: `compiler/__init__.py`, `compiler/parser.py`, `compiler/verifier.py`, `app/window.py`, `README.md`, `CHANGELOG.md`, `PROJECT_PLAN.md`, `docs/BINARY_FORMAT_SPEC.md`, `docs/BINARY_RESEARCH_CHECKLIST.md`, `docs/DEVELOPMENT_STATUS.md`, `docs/AI_HANDOFF.md`
-- สร้างใหม่: `compiler/container.py`, `compiler/compression.py`, `compiler/encoder.py`, `tests/test_compiler_phase3.py`
-- ไฟล์ Local (ไม่ Commit): `device_dumps/CleanFace.face`, `device_dumps/CleanFaceKms.face`, `Starter Digital 410x502.rwfs`, `Starter Digital 410x502_active_410x502.png`
+- สร้างใหม่: `installer/pairing.py`, `docs/TEST_REPORT.md`
+- แก้ไข: `.gitignore`, `installer/bluetooth.py`, `tests/test_installer_ble.py`, `README.md`, `CHANGELOG.md`, `docs/DEVELOPMENT_STATUS.md`, `docs/AI_HANDOFF.md`
 
 ## 3. ผลการทดสอบล่าสุด
 
 | คำสั่ง | ผลลัพธ์ | รายละเอียด |
 | :--- | :--- | :--- |
-| `.venv\Scripts\python.exe -m ruff check .` | **PASS** | `All checks passed!` |
-| `$env:QT_QPA_PLATFORM="offscreen"; .venv\Scripts\python.exe -m pytest` | **PASS** | `35 passed in 3.12s` (0 warnings) |
+| `.\.venv\Scripts\python.exe -m ruff check .` | **PASS** | `All checks passed!` |
+| `$env:QT_QPA_PLATFORM="offscreen"; .\.venv\Scripts\python.exe -m pytest` | **PASS** | `35 passed in 2.64s` (0 warnings) |
 
 ## 4. ข้อตกลงทางเทคนิคที่ต้องรักษา
 
-1. **ห้ามตั้ง `flash_ready=True`** จนกว่าจะถอดรหัสและยืนยันสตรีม `0x43 0x08` (`bd f7 00 8c ...`) และทดสอบบนนาฬิกาจริง
-2. **ห้าม Commit ไฟล์ใน `device_dumps/`** หรือไฟล์โปรเจกต์/ภาพส่วนตัวของผู้ใช้ขึ้น GitHub
+1. **ห้ามตั้ง `flash_ready=True`** จนกว่าจะทดสอบเปิดและติดตั้ง `.bin` บน **Redmi Watch 5 Lite** จริง
+2. **ห้าม Hardcode** firmware version, credentials, pairing/auth keys และ **ห้าม Commit** `device_dumps/`, `.env`, MAC Address หรือข้อมูลส่วนบุคคล
 3. **รักษาชั้น Qt-free** ของ `compiler/`, `project/`, `device/`, `renderer/`, `components/` และ `designer/document.py`
 
 ## 5. งานถัดไปที่มีลำดับความสำคัญ
 
-1. **ถอดรหัสสตรีมพิกเซล `0x43 0x08` (`bd f7 00 8c ...` ใน `CleanFace.face` — แนะนำ Carbon):**
-   - สังเกตจาก `frame 0` (`36×73` blank, 164 bytes) ว่ามี 102-byte prefix (`bd f7 ... fd 35`) ตามด้วยรหัส MSB-first (`011111101111010` 15-bit ซ้ำ 11 ครั้ง) — ต้องถอดรหัสให้ได้พิกเซลต้นฉบับเพื่อทำ Byte-for-byte decoder/encoder
-2. **ทดสอบบน Redmi Watch 5 Lite จริง** และอัปเดต `docs/DEVICE_PROFILE_TEMPLATE.md`
+1. **ยืนยันอุปกรณ์จริง (Physical-device verification):**
+   - เมื่อผู้ใช้ยืนยันว่าเปิด Redmi Watch 5 Lite ไว้ใกล้เครื่องพัฒนา ให้ใช้เมนู **Install → เชื่อมต่อ / ตรวจสอบนาฬิกา BLE (Research Mode — Read-only)…** หรือ `inspect_ble_device_gatt_sync` อ่าน Model Number / Firmware Revision และกรอก `docs/DEVICE_PROFILE_TEMPLATE.md`
+2. **Phase 3 / Phase 4 Hardware Testing:**
+   - นำไฟล์ `.face` อ้างอิง (ถ้ามีใน `device_dumps/`) มาตรวจสตรีม `0x43 0x08` ต่อ และทดสอบไฟล์ `.bin` จาก Compiler บนเครื่องจริง
+   - วิจัย Xiaomi Protobuf BLE ที่ปลอดภัยและได้รับอนุญาต
+3. **Phase 5 — Packaging:**
+   - แพ็ก Windows executable ด้วย `PyInstaller` เมื่อพร้อม release

@@ -5,7 +5,17 @@
 ---
 
 ## ยังไม่ออกเวอร์ชัน (Unreleased)
-วันที่ปรับปรุง: 2026-12-18 15:28 (Asia/Bangkok, UTC+7)
+วันที่ปรับปรุง: 2026-12-19 10:52 (Asia/Bangkok, UTC+7)
+
+### แก้ไข — Fresh-Clone Fix & BLE Discovery Update (2026-12-19 10:52 Asia/Bangkok, UTC+7)
+- แก้ไขปัญหา `ModuleNotFoundError: No module named 'installer.pairing'` เมื่อ Clone Repository ใหม่ (และบน GitHub Actions CI) โดยเพิ่ม `!installer/pairing.py` ใน `.gitignore` และนำ `installer/pairing.py` (`PairingReadiness`, `get_pairing_readiness`) กลับเข้าสู่ Git (ยังคงล็อก `pairing_supported=False`)
+- เพิ่ม Service UUID prefix `"0000fdaa"` ใน `XIAOMI_CANDIDATE_SERVICE_PREFIXES` (`installer/bluetooth.py`) หลังตรวจพบจริงคู่กับ Xiaomi SIG ID `0x038F` บน BLE scan แบบ Read-only และเพิ่ม assertion ใน `tests/test_installer_ble.py`
+- สร้างรายงานผลการทดสอบอย่างเป็นทางการ [docs/TEST_REPORT.md](docs/TEST_REPORT.md) และปรับตัวเลขเอกสารให้สอดคล้องกับผลทดสอบจริง
+
+### การทดสอบ (Testing — 2026-12-19 10:52 Asia/Bangkok, UTC+7)
+- รัน `.\.venv\Scripts\python.exe -m ruff check .` ผ่าน 0 errors (`All checks passed!`)
+- รัน `$env:QT_QPA_PLATFORM="offscreen"; .\.venv\Scripts\python.exe -m pytest` ผ่าน **35/35 tests** (`2.64s`, 0 warnings)
+- ทดสอบ Read-only BLE Adapter Capability บน Windows (`mode: ble`, พบ 1 Xiaomi candidate `0x038F` / `0000fdaa`, ยังไม่เชื่อมต่อ GATT จนกว่าผู้ใช้จะยืนยันตัวเรือน)
 
 ### เพิ่มใหม่ — ปิดงาน Phase 3 (Software/Codec Complete): Xiaomi 5A A5 34 12 RLE v1/v2 & Palette/BGRA (2026-12-18 15:28 Asia/Bangkok, UTC+7)
 - พัฒนาตัวเข้ารหัส/ถอดรหัสภาพมาตรฐาน `5A A5 34 12` ใน `compiler/compression.py` (`encode_rle_v1`, `decode_rle_v1`, `encode_rle_v2`, `decode_rle_v2`, `encode_image_block`, `decode_image_block`, `encode_preview_block`) อ้างอิงสเปกเปิด MIT `utsabfdahal/band10-toolkit`
