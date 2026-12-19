@@ -62,6 +62,7 @@ def compile_project_bytes(
     profile: DeviceProfile | None = None,
     base_dir: Path | None = None,
     sim_data: SimulatedData | None = None,
+    watchface_id: str | None = None,
 ) -> tuple[bytes, str, str, int, BinaryVerificationResult]:
     """Compile a WatchFaceProject into raw `5A A5 34 12` container bytes + verification."""
     target_profile = profile or get_default_device_profile()
@@ -94,7 +95,7 @@ def compile_project_bytes(
             value_bindings.append((val_id, binding_code, arr_id))
             image_arrays.append((arr_id, frame_bytes))
 
-    wf_id = _derive_watchface_id(project)
+    wf_id = watchface_id if watchface_id is not None else _derive_watchface_id(project)
     wf_name = project.metadata.name or "RedmiWatchFace"
 
     # Current container builder emits 1 screen header; keep screen_count=1 until AOD screen
@@ -125,12 +126,14 @@ def compile_project_to_bin(
     *,
     profile: DeviceProfile | None = None,
     base_dir: Path | None = None,
+    watchface_id: str | None = None,
 ) -> CompileResult:
     """Compile a WatchFaceProject, verify round-trip structure, and write `.bin`/`.face`."""
     raw, wf_id, wf_name, widget_count, verification = compile_project_bytes(
         project,
         profile=profile,
         base_dir=base_dir,
+        watchface_id=watchface_id,
     )
     target = Path(output_path)
     target.parent.mkdir(parents=True, exist_ok=True)
