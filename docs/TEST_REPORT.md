@@ -1,6 +1,6 @@
 # รายงานผลการทดสอบ (TEST REPORT) — REDMI WATCH FACE STUDIO
 
-ปรับปรุงล่าสุด: 2026-12-19 14:15 (Asia/Bangkok, UTC+7)
+ปรับปรุงล่าสุด: 2026-12-19 14:24 (Asia/Bangkok, UTC+7)
 
 - **Repository:** https://github.com/saridpol6-cpu/RedmiWatchface
 - **Branch:** `main`
@@ -47,7 +47,7 @@
 | รายการ | สถานะ | เหตุผล |
 | :--- | :---: | :--- |
 | อ่าน Model/Firmware จริงผ่าน BLE GATT และกรอก `docs/DEVICE_PROFILE_TEMPLATE.md` | **NOT RUN** | ต้องยืนยันตัวเรือน Redmi Watch 5 Lite ของเจ้าของโครงการก่อนเชื่อมต่อ |
-| ทดสอบแสดงผล/ติดตั้งไฟล์ `.bin` จาก Phase 3 Compiler บนฮาร์ดแวร์จริง | **FAILED** | บน **Redmi Watch 5 Lite (`M2352W1`, `v5.2.154`)** ผ่าน Gadgetbridge: `CleanFace.bin` ต้นฉบับ (`167210065` / `CleanFace`) **PASSED**; `CleanFaceTest.bin` (เปลี่ยนแค่ 2 ไบต์เป็น `167210066` / `CleanFac1`) และ `RWFS_Probe1.bin` (`990000001` / `RWFS_Probe1`) **FAILED (ค้างระหว่างอัปโหลด)**; `Bento Health 410x502.bin` (Compiler รุ่นเก่า) **FAILED (รีบูท)** — พิสูจน์ว่ามีเงื่อนไขตรวจสอบ `watchface_id` / `watchface_name` (หรือ metadata การอัปโหลด) นอกเหนือจาก `43 08 20 00` codec (คง `flash_ready=False`) |
+| ทดสอบแสดงผล/ติดตั้งไฟล์ `.bin` จาก Phase 3 Compiler บนฮาร์ดแวร์จริง | **PARTIAL / FAILED** | บน **Redmi Watch 5 Lite (`M2352W1`, `v5.2.154`)** ผ่าน Gadgetbridge: `CleanFace.bin` (`167210065`/`CleanFace`, 159KB) **PASSED**, `CleanFace_SameId.bin` (`167210065`/`CleanFac1`, 159KB) **PASSED** (เปลี่ยนชื่อได้อิสระเมื่อคง ID เดิม); `CleanFaceTest.bin` (`167210066`/`CleanFac1`, 159KB) **FAILED (ค้าง)**, `CleanFaceKms.bin` (`167210065`/`CleanFaceKms`, 724KB) **FAILED (ค้าง)**, `Bento Health 410x502.bin` (Compiler เก่า) **FAILED (รีบูท)** — คง `flash_ready=False` จนกว่าจะถอดรหัสและทดสอบ `43 08 20 00` |
 | ถอดรหัสสตรีมพิกเซล `0x43 0x08` (`bd f7 00 8c ...`) แบบ Byte-for-byte กับไฟล์ตัวอย่างในเครื่อง | **NOT RUN** | โฟลเดอร์ `device_dumps/` ไม่ถูก Commit ขึ้น GitHub จึงไม่มีไฟล์อ้างอิงบนเครื่องนี้ |
 | Xiaomi Protobuf BLE Pairing / Transfer Protocol | **NOT RUN** | ล็อกอยู่ใน Research Mode เพื่อความปลอดภัย |
 | Windows Executable Packaging (`PyInstaller`) | **PASSED** | Build สำเร็จด้วย `scripts/build_exe.py` (`114.91 MB` onedir bundle) |

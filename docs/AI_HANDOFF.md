@@ -1,6 +1,6 @@
 # บันทึกส่งต่องานระหว่างโมเดล AI (AI HANDOFF)
 
-- **วันที่และเวลาจริง:** 2026-12-19 14:15 (Asia/Bangkok, UTC+7)
+- **วันที่และเวลาจริง:** 2026-12-19 14:24 (Asia/Bangkok, UTC+7)
 - **โมเดลที่ใช้ใน Session นี้:** Gemini Helium (Medium)
 - **Repository:** https://github.com/saridpol6-cpu/RedmiWatchface
 - **Branch:** `main`
@@ -43,7 +43,7 @@
 ## 5. งานถัดไปที่มีลำดับความสำคัญ
 
 1. **ยืนยันอุปกรณ์จริง (Physical-device verification):**
-   - **อัปเดต 2026-12-19 14:15:** บน **Redmi Watch 5 Lite (`M2352W1`, `v5.2.154`)** ผ่าน Gadgetbridge: `CleanFace.bin` ต้นฉบับ (`167210065` / `CleanFace`) **PASSED**; แต่ `CleanFaceTest.bin` (`167210066` / `CleanFac1` เปลี่ยนแค่ 2 ไบต์) และ `RWFS_Probe1.bin` (`990000001` / `RWFS_Probe1`) **FAILED (ค้างระหว่างอัปโหลด)**; `Bento Health 410x502.bin` **FAILED (รีบูท)** — คง `flash_ready=False` จนกว่าจะยืนยันทั้งเงื่อนไข `watchface_id`/`watchface_name` และ codec `43 08 20 00`
+   - **อัปเดต 2026-12-19 14:24:** พิสูจน์บน **Redmi Watch 5 Lite (`M2352W1`, `v5.2.154`)** ผ่าน Gadgetbridge: `CleanFace.bin` (`167210065`/`CleanFace`, 159KB) และ `CleanFace_SameId.bin` (`167210065`/`CleanFac1`, 159KB) **PASSED** (ยืนยันว่าเปลี่ยนชื่อได้อิสระเมื่อคง ID `167210065`); แต่ `CleanFaceTest.bin` (`167210066`), `RWFS_Probe1.bin` (`990000001`), และ `CleanFaceKms.bin` (724KB) **FAILED (ค้างระหว่างอัปโหลด)** — คง `flash_ready=False` จนกว่าจะทำ `43 08 20 00` codec ครบ
 2. **Phase 3 / Phase 4 Hardware Testing:**
    - นำไฟล์ `.face` อ้างอิง (ถ้ามีใน `device_dumps/`) มาตรวจสตรีม `0x43 0x08` ต่อ และทดสอบไฟล์ `.bin` จาก Compiler บนเครื่องจริง
    - วิจัย Xiaomi Protobuf BLE ที่ปลอดภัยและได้รับอนุญาต

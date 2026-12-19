@@ -1,6 +1,6 @@
 # สถานะการพัฒนาอย่างเป็นทางการ (DEVELOPMENT STATUS)
 
-ปรับปรุงล่าสุด: 2026-12-19 14:15 (Asia/Bangkok, UTC+7)
+ปรับปรุงล่าสุด: 2026-12-19 14:24 (Asia/Bangkok, UTC+7)
 
 - **Repository:** https://github.com/saridpol6-cpu/RedmiWatchface
 - **Branch:** `main`
@@ -46,7 +46,7 @@
 
 ## 3. ปัญหาและข้อจำกัดที่ยังค้าง (Blockers & Open Items)
 
-1. **Hardware Test Findings (`M2352W1` / `v5.2.154` — 2026-12-19):** `CleanFace.bin` ต้นฉบับ (`167210065` / `CleanFace`) **PASSED**; แต่ `CleanFaceTest.bin` (เปลี่ยนแค่ 2 ไบต์: `167210066` / `CleanFac1`) และ `RWFS_Probe1.bin` **FAILED (ค้างระหว่างอัปโหลด)**; `Bento Health 410x502.bin` รุ่นเก่า **FAILED (รีบูท)** — คง `flash_ready=False`
+1. **Hardware Test Findings (`M2352W1` / `v5.2.154` — 2026-12-19):** `CleanFace.bin` (`167210065`/`CleanFace`, 159KB) และ `CleanFace_SameId.bin` (`167210065`/`CleanFac1`, 159KB) **PASSED** (เปลี่ยนชื่อได้อิสระเมื่อคง ID `167210065`); `CleanFaceTest.bin` (`167210066`), `RWFS_Probe1.bin` (`990000001`), และ `CleanFaceKms.bin` (724KB) **FAILED (ค้างระหว่างอัปโหลด)**; `Bento Health 410x502.bin` รุ่นเก่า **FAILED (รีบูท)** — คง `flash_ready=False`
 2. **Pixel Bitstream Codec (`0x43 0x08 0x20 0x00`):** สตรีมบีบอัดที่ขึ้นต้นด้วย `bd f7 00 8c` (102-byte fixed prefix + MSB-first variable-bit codes) ยังถอดรหัสไม่ครบ 100% จึงยังตั้ง `flash_ready=False`
 2. **รอข้อมูลตัวเรือนจริง & การทดสอบบน Redmi Watch 5 Lite:** กรอก Model Number / Firmware Version ใน `docs/DEVICE_PROFILE_TEMPLATE.md`
 3. **Bluetooth Transfer Protocol (Phase 4):** ล็อกอยู่ใน Research Mode

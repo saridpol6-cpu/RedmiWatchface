@@ -5,7 +5,12 @@
 ---
 
 ## ยังไม่ออกเวอร์ชัน (Unreleased)
-วันที่ปรับปรุง: 2026-12-19 14:15 (Asia/Bangkok, UTC+7)
+วันที่ปรับปรุง: 2026-12-19 14:24 (Asia/Bangkok, UTC+7)
+
+### ผลพิสูจน์ `watchface_id` vs `watchface_name` บนเครื่องจริง (2026-12-19 14:24 Asia/Bangkok, UTC+7)
+- **`CleanFace_SameId.bin`** (`watchface_id="167210065"`, `name="CleanFac1"`, `159 KB`): **PASSED** — ยืนยันว่าเปลี่ยนชื่อหน้าปัดได้อิสระเมื่อคง ID `167210065` เดิม
+- **`CleanFaceKms.bin`** (`watchface_id="167210065"`, `name="CleanFaceKms"`, `724 KB`): **FAILED** (ค้างระหว่างอัปโหลด) — ควรคุมขนาด `.bin` ให้ใกล้เคียง ~`150–250 KB`
+- เพิ่มพารามิเตอร์ `watchface_id: str | None = None` ใน `compiler/encoder.py` (`ea6b084`)
 
 ### ผลพิสูจน์บนฮาร์ดแวร์จริง (`watchface_id` / `watchface_name` — 2026-12-19 14:15 Asia/Bangkok, UTC+7)
 - บน **Xiaomi Redmi Watch 5 Lite (`M2352W1`, `v5.2.154`)** ผ่าน Gadgetbridge:
