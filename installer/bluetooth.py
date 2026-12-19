@@ -19,6 +19,7 @@ XIAOMI_NAME_HINTS = ("redmi watch", "xiaomi", "mi watch", "watch 5")
 
 # Standard Bluetooth SIG Read-only Device Info & Battery Characteristics
 STANDARD_READ_CHARACTERISTICS: dict[str, str] = {
+    "00002a00-0000-1000-8000-00805f9b34fb": "device_name",
     "00002a29-0000-1000-8000-00805f9b34fb": "manufacturer_name",
     "00002a24-0000-1000-8000-00805f9b34fb": "model_number",
     "00002a26-0000-1000-8000-00805f9b34fb": "firmware_revision",
@@ -251,6 +252,19 @@ def scan_classic_bluetooth_devices(
         bth = ctypes.WinDLL("bthprops.cpl")
     except OSError:
         return []
+
+    bth.BluetoothFindFirstDevice.argtypes = [
+        ctypes.POINTER(_BluetoothSearchParams),
+        ctypes.POINTER(_BluetoothDeviceInfo),
+    ]
+    bth.BluetoothFindFirstDevice.restype = wintypes.HANDLE
+    bth.BluetoothFindNextDevice.argtypes = [
+        wintypes.HANDLE,
+        ctypes.POINTER(_BluetoothDeviceInfo),
+    ]
+    bth.BluetoothFindNextDevice.restype = wintypes.BOOL
+    bth.BluetoothFindDeviceClose.argtypes = [wintypes.HANDLE]
+    bth.BluetoothFindDeviceClose.restype = wintypes.BOOL
 
     params = _BluetoothSearchParams(
         dwSize=ctypes.sizeof(_BluetoothSearchParams),
