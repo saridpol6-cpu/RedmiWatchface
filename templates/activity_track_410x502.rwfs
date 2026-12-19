@@ -1,0 +1,479 @@
+{
+  "schema_version": "1.0.0",
+  "device_profile_id": "redmi_watch_5_lite",
+  "metadata": {
+    "name": "Activity Track 410x502",
+    "author": "Redmi Watch Face Studio",
+    "version": "0.1.0",
+    "description": "เทมเพลตหน้าปัดสไตล์ Activity Track 410x502 (เวลาตัวใหญ่ 2 แถว, วงชีพจร, แบดจ์ออกกำลังกาย, แถบความคืบหน้าคู่สีส้ม-เขียว และ AOD — Data Binding ยังอยู่ในสถานะ Simulated)",
+    "created_at": null,
+    "updated_at": "2026-12-19T15:07:00+07:00"
+  },
+  "canvas": {
+    "width": 410,
+    "height": 502,
+    "background_color": "#000000",
+    "grid_size": 10,
+    "show_safe_area": true
+  },
+  "layers": [
+    {
+      "id": "clock_hour",
+      "name": "Hour",
+      "type": "digital_clock",
+      "x": 20,
+      "y": 18,
+      "width": 230,
+      "height": 140,
+      "rotation_deg": 0.0,
+      "opacity": 1.0,
+      "visible": true,
+      "locked": false,
+      "z_index": 20,
+      "color": "#FFFFFF",
+      "asset_ref": null,
+      "font_ref": null,
+      "binding": {
+        "source": "time.hhmm",
+        "format_pattern": "HH",
+        "status": "simulated"
+      },
+      "properties": {
+        "font_size": 132,
+        "alignment": "center",
+        "bold": true
+      }
+    },
+    {
+      "id": "clock_min",
+      "name": "Minute",
+      "type": "digital_clock",
+      "x": 20,
+      "y": 152,
+      "width": 230,
+      "height": 145,
+      "rotation_deg": 0.0,
+      "opacity": 1.0,
+      "visible": true,
+      "locked": false,
+      "z_index": 20,
+      "color": "#CFCFD4",
+      "asset_ref": null,
+      "font_ref": null,
+      "binding": {
+        "source": "time.hhmm",
+        "format_pattern": "mm",
+        "status": "simulated"
+      },
+      "properties": {
+        "font_size": 132,
+        "alignment": "center",
+        "bold": true
+      }
+    },
+    {
+      "id": "hr_ring_bg",
+      "name": "Heart Rate Track",
+      "type": "progress",
+      "x": 266,
+      "y": 30,
+      "width": 116,
+      "height": 116,
+      "rotation_deg": 0.0,
+      "opacity": 1.0,
+      "visible": true,
+      "locked": false,
+      "z_index": 10,
+      "color": "#F97316",
+      "asset_ref": null,
+      "font_ref": null,
+      "binding": {
+        "source": "sensor.heart_rate",
+        "format_pattern": "{value}",
+        "status": "simulated"
+      },
+      "properties": {
+        "style": "arc",
+        "track_color": "#262626",
+        "thickness": 10,
+        "max_value": 180,
+        "start_angle": 135,
+        "end_angle": 405
+      }
+    },
+    {
+      "id": "hr_value",
+      "name": "Heart Rate Value",
+      "type": "heart_rate",
+      "x": 284,
+      "y": 64,
+      "width": 80,
+      "height": 50,
+      "rotation_deg": 0.0,
+      "opacity": 1.0,
+      "visible": true,
+      "locked": false,
+      "z_index": 25,
+      "color": "#FFFFFF",
+      "asset_ref": null,
+      "font_ref": null,
+      "binding": {
+        "source": "sensor.heart_rate",
+        "format_pattern": "{value}",
+        "status": "simulated"
+      },
+      "properties": {
+        "font_size": 34,
+        "alignment": "center",
+        "bold": true
+      }
+    },
+    {
+      "id": "hr_label",
+      "name": "Heart Icon Label",
+      "type": "text",
+      "x": 304,
+      "y": 46,
+      "width": 40,
+      "height": 26,
+      "rotation_deg": 0.0,
+      "opacity": 1.0,
+      "visible": true,
+      "locked": false,
+      "z_index": 25,
+      "color": "#EF4444",
+      "asset_ref": null,
+      "font_ref": null,
+      "binding": null,
+      "properties": {
+        "text": "HR",
+        "font_size": 16,
+        "alignment": "center",
+        "bold": true
+      }
+    },
+    {
+      "id": "workout_badge",
+      "name": "Workout Badge",
+      "type": "shape",
+      "x": 268,
+      "y": 170,
+      "width": 112,
+      "height": 112,
+      "rotation_deg": 0.0,
+      "opacity": 1.0,
+      "visible": true,
+      "locked": false,
+      "z_index": 10,
+      "color": "#222426",
+      "asset_ref": null,
+      "font_ref": null,
+      "binding": null,
+      "properties": {
+        "shape": "ellipse",
+        "fill": true,
+        "corner_radius": 0
+      }
+    },
+    {
+      "id": "workout_text",
+      "name": "Workout Icon",
+      "type": "text",
+      "x": 282,
+      "y": 206,
+      "width": 84,
+      "height": 40,
+      "rotation_deg": 0.0,
+      "opacity": 1.0,
+      "visible": true,
+      "locked": false,
+      "z_index": 20,
+      "color": "#0EA5E9",
+      "asset_ref": null,
+      "font_ref": null,
+      "binding": null,
+      "properties": {
+        "text": "RUN",
+        "font_size": 26,
+        "alignment": "center",
+        "bold": true
+      }
+    },
+    {
+      "id": "track_calories",
+      "name": "Calories Bar",
+      "type": "progress",
+      "x": 26,
+      "y": 318,
+      "width": 356,
+      "height": 26,
+      "rotation_deg": 0.0,
+      "opacity": 1.0,
+      "visible": true,
+      "locked": false,
+      "z_index": 15,
+      "color": "#84CC16",
+      "asset_ref": null,
+      "font_ref": null,
+      "binding": {
+        "source": "activity.calories",
+        "format_pattern": "{value}",
+        "status": "simulated"
+      },
+      "properties": {
+        "style": "bar",
+        "track_color": "#1F2A16",
+        "thickness": 22,
+        "max_value": 500
+      }
+    },
+    {
+      "id": "track_steps",
+      "name": "Steps Bar",
+      "type": "progress",
+      "x": 26,
+      "y": 358,
+      "width": 356,
+      "height": 26,
+      "rotation_deg": 0.0,
+      "opacity": 1.0,
+      "visible": true,
+      "locked": false,
+      "z_index": 15,
+      "color": "#F97316",
+      "asset_ref": null,
+      "font_ref": null,
+      "binding": {
+        "source": "activity.steps",
+        "format_pattern": "{value}",
+        "status": "simulated"
+      },
+      "properties": {
+        "style": "bar",
+        "track_color": "#2E1C14",
+        "thickness": 22,
+        "max_value": 8000
+      }
+    },
+    {
+      "id": "steps_tag",
+      "name": "Steps Tag",
+      "type": "text",
+      "x": 26,
+      "y": 404,
+      "width": 54,
+      "height": 30,
+      "rotation_deg": 0.0,
+      "opacity": 1.0,
+      "visible": true,
+      "locked": false,
+      "z_index": 20,
+      "color": "#F97316",
+      "asset_ref": null,
+      "font_ref": null,
+      "binding": null,
+      "properties": {
+        "text": "STP",
+        "font_size": 18,
+        "alignment": "left",
+        "bold": true
+      }
+    },
+    {
+      "id": "steps_value",
+      "name": "Steps Value",
+      "type": "steps",
+      "x": 80,
+      "y": 400,
+      "width": 120,
+      "height": 36,
+      "rotation_deg": 0.0,
+      "opacity": 1.0,
+      "visible": true,
+      "locked": false,
+      "z_index": 20,
+      "color": "#FFFFFF",
+      "asset_ref": null,
+      "font_ref": null,
+      "binding": {
+        "source": "activity.steps",
+        "format_pattern": "{value}",
+        "status": "simulated"
+      },
+      "properties": {
+        "font_size": 26,
+        "alignment": "left",
+        "bold": true
+      }
+    },
+    {
+      "id": "cal_tag",
+      "name": "Calories Tag",
+      "type": "text",
+      "x": 26,
+      "y": 444,
+      "width": 54,
+      "height": 30,
+      "rotation_deg": 0.0,
+      "opacity": 1.0,
+      "visible": true,
+      "locked": false,
+      "z_index": 20,
+      "color": "#84CC16",
+      "asset_ref": null,
+      "font_ref": null,
+      "binding": null,
+      "properties": {
+        "text": "CAL",
+        "font_size": 18,
+        "alignment": "left",
+        "bold": true
+      }
+    },
+    {
+      "id": "cal_value",
+      "name": "Calories Value",
+      "type": "calories",
+      "x": 80,
+      "y": 440,
+      "width": 120,
+      "height": 36,
+      "rotation_deg": 0.0,
+      "opacity": 1.0,
+      "visible": true,
+      "locked": false,
+      "z_index": 20,
+      "color": "#FFFFFF",
+      "asset_ref": null,
+      "font_ref": null,
+      "binding": {
+        "source": "activity.calories",
+        "format_pattern": "{value}",
+        "status": "simulated"
+      },
+      "properties": {
+        "font_size": 26,
+        "alignment": "left",
+        "bold": true
+      }
+    },
+    {
+      "id": "batt_bar",
+      "name": "Battery Pill",
+      "type": "progress",
+      "x": 212,
+      "y": 412,
+      "width": 170,
+      "height": 18,
+      "rotation_deg": 0.0,
+      "opacity": 1.0,
+      "visible": true,
+      "locked": false,
+      "z_index": 15,
+      "color": "#F97316",
+      "asset_ref": null,
+      "font_ref": null,
+      "binding": {
+        "source": "device.battery_pct",
+        "format_pattern": "{value}%",
+        "status": "simulated"
+      },
+      "properties": {
+        "style": "bar",
+        "track_color": "#262626",
+        "thickness": 14,
+        "max_value": 100
+      }
+    },
+    {
+      "id": "batt_text",
+      "name": "Battery Text",
+      "type": "battery",
+      "x": 212,
+      "y": 440,
+      "width": 170,
+      "height": 34,
+      "rotation_deg": 0.0,
+      "opacity": 1.0,
+      "visible": true,
+      "locked": false,
+      "z_index": 20,
+      "color": "#84CC16",
+      "asset_ref": null,
+      "font_ref": null,
+      "binding": {
+        "source": "device.battery_pct",
+        "format_pattern": "{value}%",
+        "status": "simulated"
+      },
+      "properties": {
+        "font_size": 24,
+        "alignment": "right",
+        "bold": true
+      }
+    }
+  ],
+  "aod": {
+    "enabled": true,
+    "background_color": "#000000",
+    "max_lit_pixel_ratio": 0.15,
+    "layers": [
+      {
+        "id": "aod_hour",
+        "name": "AOD Hour",
+        "type": "digital_clock",
+        "x": 95,
+        "y": 115,
+        "width": 220,
+        "height": 115,
+        "rotation_deg": 0.0,
+        "opacity": 0.7,
+        "visible": true,
+        "locked": false,
+        "z_index": 20,
+        "color": "#A1A1AA",
+        "asset_ref": null,
+        "font_ref": null,
+        "binding": {
+          "source": "time.hhmm",
+          "format_pattern": "HH",
+          "status": "simulated"
+        },
+        "properties": {
+          "font_size": 92,
+          "alignment": "center",
+          "bold": false
+        }
+      },
+      {
+        "id": "aod_min",
+        "name": "AOD Minute",
+        "type": "digital_clock",
+        "x": 95,
+        "y": 235,
+        "width": 220,
+        "height": 115,
+        "rotation_deg": 0.0,
+        "opacity": 0.6,
+        "visible": true,
+        "locked": false,
+        "z_index": 20,
+        "color": "#71717A",
+        "asset_ref": null,
+        "font_ref": null,
+        "binding": {
+          "source": "time.hhmm",
+          "format_pattern": "mm",
+          "status": "simulated"
+        },
+        "properties": {
+          "font_size": 92,
+          "alignment": "center",
+          "bold": false
+        }
+      }
+    ]
+  },
+  "images": {},
+  "fonts": {}
+}
