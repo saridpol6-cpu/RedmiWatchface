@@ -78,6 +78,7 @@ def compile_project_bytes(
     )
 
     widgets: list[tuple[int, int, int, bytes]] = []
+    image_arrays: list[tuple[int, bytes]] = []
     value_bindings: list[tuple[int, int, int]] = []
     for idx, layer in enumerate(ordered_layers(project.layers)):
         if not layer.visible:
@@ -89,19 +90,23 @@ def compile_project_bytes(
         binding_code = LAYER_BINDING_CODES.get(layer.type)
         if binding_code is not None:
             val_id = 0x07000000 + len(value_bindings)
-            arr_id = 0x03000000 + idx
+            arr_id = 0x03000000 + len(image_arrays)
             value_bindings.append((val_id, binding_code, arr_id))
+            image_arrays.append((arr_id, frame_bytes))
 
     wf_id = _derive_watchface_id(project)
     wf_name = project.metadata.name or "RedmiWatchFace"
 
+    # Current container builder emits 1 screen header; keep screen_count=1 until AOD screen
+    # headers are verified against hardware reference dumps.
     raw = build_xiaomi_container(
         watchface_id=wf_id,
         watchface_name=wf_name,
         widgets=widgets,
         preview_block=preview_block,
         value_bindings=value_bindings,
-        screen_count=2 if project.aod.enabled else 1,
+        image_arrays=image_arrays,
+        screen_count=1,
     )
 
     report = inspect_binary_bytes(raw, source_name=f"{wf_name}.bin")
