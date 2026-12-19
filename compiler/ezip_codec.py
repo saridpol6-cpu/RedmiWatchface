@@ -23,6 +23,7 @@ from __future__ import annotations
 import os
 import struct
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -48,6 +49,10 @@ def find_ezip_binary(explicit_path: str | Path | None = None) -> Path | None:
         [
             _REPO_ROOT / "tools" / "ezip.exe",
             _REPO_ROOT / "device_dumps" / "sifli_ezip" / "ezip.exe",
+            Path(sys.executable).resolve().parent / "tools" / "ezip.exe",
+            Path(sys.executable).resolve().parent / "_internal" / "tools" / "ezip.exe",
+            Path.cwd() / "tools" / "ezip.exe",
+            Path.cwd() / "device_dumps" / "sifli_ezip" / "ezip.exe",
         ]
     )
     for path in candidates:

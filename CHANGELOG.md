@@ -5,7 +5,16 @@
 ---
 
 ## ยังไม่ออกเวอร์ชัน (Unreleased)
-วันที่ปรับปรุง: 2026-12-19 15:52 (Asia/Bangkok, UTC+7)
+วันที่ปรับปรุง: 2026-12-19 16:21 (Asia/Bangkok, UTC+7)
+
+### แก้ไขสำคัญ — ฝัง `ezip.exe` ใน `.exe` และโหมดส่งออก Static Safe (`0x02`-only) (2026-12-19 16:21 Asia/Bangkok, UTC+7)
+- **สาเหตุที่ไฟล์ที่ส่งออกจาก `RedmiWatchFaceStudio.exe` (`CleanFaceKms_Editable2.bin`) อัปโหลดค้างบนเครื่องจริง:**
+  1. ชุด `PyInstaller` เดิมไม่ได้ฝัง `ezip.exe` ใน `_internal/tools/` ทำให้เมื่อรันผ่าน `.exe` โปรแกรม fallback ไปใช้ Band-10 RLE (`e0 21 a5 5a`) แทน SiFli SF52x eZip (`43 08 20 00`)
+  2. `compiler/encoder.py` เดิมเขียนทั้ง `0x02` และ `0x07`/`0x03` ซ้ำกัน ทำให้ `widget_count != count_0x02 + count_0x07`
+- แก้ไข `compiler/ezip_codec.py` (`find_ezip_binary`) ให้ค้นหา `_internal/tools/ezip.exe` และ `tools/ezip.exe` ข้าง `sys.executable` อัตโนมัติ
+- แก้ไข `scripts/build_exe.py` (`required_data_entries`) ให้ฝัง `tools/ezip.exe` หรือ `device_dumps/sifli_ezip/ezip.exe` ลงใน `_internal/tools/` อัตโนมัติเมื่อ Build `.exe`
+- เพิ่มพารามิเตอร์ `include_bindings: bool = True` (และ CLI flag `--static-only`) ใน `compiler/encoder.py` และตั้งให้ GUI ใน `app/window.py` ส่งออกแบบ **Static Safe (`0x02`-only, `0x07=0`)** พร้อมแสดงบรรทัด `Image Codec` และ `Container Mode` ในหน้าต่างสรุปผลการ Compile
+- เพิ่ม assertion ใน `tests/test_compiler_phase3.py` และผ่าน **46/46 tests** + `ruff check .`
 
 ### เพิ่มใหม่ — รองรับภาพหลายเฟรม (Multi-frame Image Layers) ใน Preview Engine (2026-12-19 15:52 Asia/Bangkok, UTC+7)
 - เพิ่ม `_select_image_asset_ref` ใน `renderer/engine.py` ให้เลเยอร์ `IMAGE` ที่กำหนด `properties["frames"]` และ `binding` (เช่น `battery.percent` หรือ `steps.progress`) สลับเฟรมภาพอัตโนมัติตามค่าจำลองแบบเรียลไทม์ทั้งบน Canvas และโหมด Watch Preview (`F6`)

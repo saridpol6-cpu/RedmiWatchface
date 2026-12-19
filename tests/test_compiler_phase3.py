@@ -138,6 +138,17 @@ def test_compile_starter_template_round_trip(tmp_path: Path) -> None:
     res_ov = compile_project_to_bin(project, out_override, watchface_id="167210066")
     assert res_ov.watchface_id == "167210066"
 
+    # Verify static-only mode omits 0x03/0x07 tables so widget_count == count_0x02
+    out_static = tmp_path / "starter_static_only.bin"
+    res_static = compile_project_to_bin(project, out_static, include_bindings=False)
+    assert res_static.verification.structural_valid is True
+    insp_static = inspect_binary_file(out_static)
+    assert insp_static.xiaomi_container is not None
+    static_c = insp_static.xiaomi_container
+    assert static_c.widget_count == static_c.digit_table_count
+    assert static_c.value_table_count == 0
+    assert static_c.image_array_table_count == 0
+
     # Verify embedded preview decodes back to 244x298 RGBA
     raw = out_bin.read_bytes()
     preview_img, _ = decode_image_block(raw, inspected.xiaomi_container.preview.offset)  # type: ignore[union-attr]

@@ -834,6 +834,13 @@ class MainWindow(QMainWindow):
 
     def action_compile_export(self) -> None:
         from compiler.encoder import DEFAULT_WATCHFACE_ID, RECOMMENDED_MAX_BIN_BYTES
+        from compiler.ezip_codec import is_ezip_available
+
+        codec_label = (
+            "SiFli SF52x eZip (43 08 20 00)"
+            if is_ezip_available()
+            else "RLE Fallback (e0 21 a5 5a — ไม่พบ ezip.exe)"
+        )
 
         wf_id, ok = QInputDialog.getText(
             self,
@@ -863,6 +870,7 @@ class MainWindow(QMainWindow):
                 profile=self.device_profile,
                 base_dir=self.document.base_dir,
                 watchface_id=wf_id.strip(),
+                include_bindings=False,
             )
         except Exception as exc:  # noqa: BLE001
             QMessageBox.critical(self, "Compile ไม่สำเร็จ", str(exc))
@@ -883,6 +891,8 @@ class MainWindow(QMainWindow):
             "ผลการ Compile (Phase 3 Experimental)",
             f"ไฟล์: {result.output_path}\n"
             f"ขนาด: {result.byte_size:,} ไบต์\n"
+            f"Image Codec: {codec_label}\n"
+            f"Container Mode: Static Safe (0x02-only, 0x07=0)\n"
             f"Watchface ID: {result.watchface_id}\n"
             f"จำนวน Widget: {result.widget_count}\n"
             f"Round-trip Structural Valid: {result.verification.structural_valid}\n"

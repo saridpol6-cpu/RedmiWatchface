@@ -22,10 +22,18 @@ DEFAULT_WORK_DIR = ROOT_DIR / "pyinstaller_build"
 
 def required_data_entries() -> list[tuple[Path, str]]:
     """Return `(source_path, bundle_dest)` pairs required by the desktop app."""
-    return [
+    entries: list[tuple[Path, str]] = [
         (ROOT_DIR / "templates", "templates"),
         (ROOT_DIR / "device" / "device_profiles.json", "device"),
     ]
+    for ezip_candidate in (
+        ROOT_DIR / "tools" / "ezip.exe",
+        ROOT_DIR / "device_dumps" / "sifli_ezip" / "ezip.exe",
+    ):
+        if ezip_candidate.is_file():
+            entries.append((ezip_candidate, "tools"))
+            break
+    return entries
 
 
 def build_pyinstaller_args(
