@@ -5,7 +5,13 @@
 ---
 
 ## ยังไม่ออกเวอร์ชัน (Unreleased)
-วันที่ปรับปรุง: 2026-12-19 11:17 (Asia/Bangkok, UTC+7)
+วันที่ปรับปรุง: 2026-12-19 11:22 (Asia/Bangkok, UTC+7)
+
+### เพิ่มใหม่ — Phase 4 (Part 2): Offline Xiaomi Protobuf Wire Codec & Protocol Framing (2026-12-19 11:22 Asia/Bangkok, UTC+7)
+- สร้าง `installer/protobuf_wire.py` (Pure-Python Protobuf wire encoder/decoder สำหรับ `varint`, `length-delimited`, `fixed32` ไม่เพิ่ม dependency ภายนอก)
+- สร้าง `installer/protocol.py` (UUID ที่ตรวจพบจริง `0000fdaa` / `0000fcc0`, `WatchFaceTransferState` explicit state machine, `encode_research_frame` / `decode_research_frame` พร้อม CRC32, `chunk_payload` และ `build_transfer_plan` แบบ Dry-run เท่านั้น)
+- จัดทำเอกสารวิจัย [docs/PHASE4_BLE_PROTOCOL_RESEARCH.md](docs/PHASE4_BLE_PROTOCOL_RESEARCH.md) แยกชัดเจนระหว่าง **Observed**, **Offline Research**, และ **Not Verified**
+- เพิ่มชุดทดสอบ `tests/test_installer_protocol.py` (5 tests) รวมเป็น **40 tests** (ยังคงล็อก `protocol_verified=False`, `pairing_supported=False`, `can_transfer=False`)
 
 ### บันทึกข้อมูลอุปกรณ์จริง & แก้ไข Bluetooth Classic 64-bit (2026-12-19 11:17 Asia/Bangkok, UTC+7)
 - บันทึกข้อมูลยืนยันจาก **Xiaomi Redmi Watch 5 Lite** เครื่องจริงของเจ้าของโครงการลงใน [docs/DEVICE_PROFILE_TEMPLATE.md](docs/DEVICE_PROFILE_TEMPLATE.md): Model Number `M2352W1`, Firmware `v5.2.154` *(คง `firmware_version: null` ใน `device/device_profiles.json` เพื่อไม่ hardcode เวอร์ชันในโค้ด)*

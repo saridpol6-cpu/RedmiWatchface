@@ -1,11 +1,11 @@
 # บันทึกส่งต่องานระหว่างโมเดล AI (AI HANDOFF)
 
-- **วันที่และเวลาจริง:** 2026-12-19 11:17 (Asia/Bangkok, UTC+7)
+- **วันที่และเวลาจริง:** 2026-12-19 11:22 (Asia/Bangkok, UTC+7)
 - **โมเดลที่ใช้ใน Session นี้:** Gemini Helium (Medium)
 - **Repository:** https://github.com/saridpol6-cpu/RedmiWatchface
 - **Branch:** `main`
 - **Base Commit ก่อนจบ Session นี้:** `6fede6ecfa538e1dc362dc94b2a94758fc39aa79`
-- **Phase / Milestone ปัจจุบัน:** **Phase 3 — Native Compiler (Software/Codec Complete, `flash_ready=False`)** + **Phase 4 — Dual-Mode BLE/Classic Read-only Research** (`35/35 tests PASS`)
+- **Phase / Milestone ปัจจุบัน:** **Phase 3 — Native Compiler (Software/Codec Complete, `flash_ready=False`)** + **Phase 4 (Part 2) — Offline Protobuf Wire & Protocol Research (`40/40 tests PASS`)**
 
 ---
 
@@ -18,6 +18,7 @@
 - จัดทำรายงานผลการทดสอบ [docs/TEST_REPORT.md](TEST_REPORT.md) และปรับตัวเลข/ข้อมูลในเอกสารหลัก (`README.md`, `CHANGELOG.md`, `docs/DEVELOPMENT_STATUS.md`, `docs/AI_HANDOFF.md`) ให้ตรงความจริง
 - แก้ไข `bthprops.cpl` 64-bit `HANDLE` truncation ใน `installer/bluetooth.py` และเพิ่มการอ่าน GAP `device_name` (`0x2A00`) (commit `36048da`)
 - บันทึกข้อมูลยืนยันจาก **Redmi Watch 5 Lite** จริงของเจ้าของโครงการใน [docs/DEVICE_PROFILE_TEMPLATE.md](DEVICE_PROFILE_TEMPLATE.md): Model Number `M2352W1`, Firmware `v5.2.154` (คง `firmware_version: null` ใน `device/device_profiles.json` ตามนโยบายไม่ hardcode)
+- **Phase 4 (Part 2):** สร้าง `installer/protobuf_wire.py`, `installer/protocol.py`, `tests/test_installer_protocol.py` และ [docs/PHASE4_BLE_PROTOCOL_RESEARCH.md](PHASE4_BLE_PROTOCOL_RESEARCH.md) (pure-Python Protobuf wire codec, CRC32 research framing, `WatchFaceTransferState`, dry-run `build_transfer_plan` — ล็อก `protocol_verified=False`, `can_transfer=False`)
 
 ## 2. ไฟล์ที่สร้าง/แก้ไข
 
@@ -29,7 +30,7 @@
 | คำสั่ง | ผลลัพธ์ | รายละเอียด |
 | :--- | :--- | :--- |
 | `.\.venv\Scripts\python.exe -m ruff check .` | **PASS** | `All checks passed!` |
-| `$env:QT_QPA_PLATFORM="offscreen"; .\.venv\Scripts\python.exe -m pytest` | **PASS** | `35 passed in 2.64s` (0 warnings) |
+| `$env:QT_QPA_PLATFORM="offscreen"; .\.venv\Scripts\python.exe -m pytest` | **PASS** | `40 passed` (0 warnings) |
 
 ## 4. ข้อตกลงทางเทคนิคที่ต้องรักษา
 
