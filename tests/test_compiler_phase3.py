@@ -120,11 +120,17 @@ def test_compile_starter_template_round_trip(tmp_path: Path) -> None:
     assert inspected.detected_format == "xiaomi_rtos_candidate"
     assert inspected.xiaomi_container is not None
     assert inspected.xiaomi_container.watchface_name == "Starter Digital 410x502"
+    assert inspected.xiaomi_container.watchface_id == "167210065"
     assert inspected.xiaomi_container.screen_count == 1
     assert inspected.xiaomi_container.image_array_table_count == 3
     assert inspected.xiaomi_container.preview_offset % 4 == 0
     assert len(inspected.xiaomi_container.value_descriptors) == 3
     assert inspected.xiaomi_container.value_descriptors[0].binding_code == 0x14011108
+
+    # Verify explicit watchface_id override works
+    out_override = tmp_path / "starter_override.bin"
+    res_ov = compile_project_to_bin(project, out_override, watchface_id="167210066")
+    assert res_ov.watchface_id == "167210066"
 
     # Verify embedded preview decodes back to 244x298 RGBA
     raw = out_bin.read_bytes()

@@ -1,11 +1,11 @@
 # REDMI WATCH FACE STUDIO
 
-ปรับปรุงล่าสุด: 2026-12-19 11:25 (Asia/Bangkok, UTC+7)
+ปรับปรุงล่าสุด: 2026-12-19 14:29 (Asia/Bangkok, UTC+7)
 
 โปรแกรม Windows Desktop แบบอิสระสำหรับออกแบบ แก้ไข จำลอง ตรวจสอบ สร้างไฟล์ Native Watch Face และวิจัยระบบติดตั้งหน้าปัดสำหรับ **Xiaomi Redmi Watch 5 Lite** โดยพัฒนาสถาปัตยกรรม Editor, Project Format (`.rwfs`), Preview Engine, Native Compiler และ Installer Research ภายในโครงการเอง ไม่พึ่งพา Mi Create หรือ EasyFace เป็น dependency หลัก
 
 - **Repository หลัก:** https://github.com/saridpol6-cpu/RedmiWatchface
-- **สถานะปัจจุบัน:** **Phase 3 — Native Compiler เสร็จสมบูรณ์ในระดับ Software/Codec (`5A A5 34 12` + RLE v1/v2 + Palette/BGRA + `0x07` Descriptors)** — ผ่านชุดทดสอบ Round-trip **35/35 tests** (คงสถานะ `flash_ready=False` จนกว่าจะทดสอบติดตั้งบน Redmi Watch 5 Lite จริง)
+- **สถานะปัจจุบัน:** **Phase 1–5 (Software/UI/Packaging Complete — `42/42 tests PASS`, `RedmiWatchFaceStudio.exe` Ready)** — ยืนยันฮาร์ดแวร์ `M2352W1` / `v5.2.154`: `CleanFace.bin` และ `CleanFace_SameId.bin` (`167210065`) **PASSED**; คง `flash_ready=False` จนกว่าจะปิดงาน codec `43 08 20 00` และเปิดติดจริงจาก Compiler
 
 ---
 

@@ -1,6 +1,6 @@
 # สถานะการพัฒนาอย่างเป็นทางการ (DEVELOPMENT STATUS)
 
-ปรับปรุงล่าสุด: 2026-12-19 14:24 (Asia/Bangkok, UTC+7)
+ปรับปรุงล่าสุด: 2026-12-19 14:29 (Asia/Bangkok, UTC+7)
 
 - **Repository:** https://github.com/saridpol6-cpu/RedmiWatchface
 - **Branch:** `main`
@@ -33,6 +33,7 @@
 13. แก้ไข `bthprops.cpl` 64-bit `HANDLE` ใน `installer/bluetooth.py`, เพิ่ม GAP `device_name` (`0x2A00`), และบันทึกข้อมูลเครื่องจริง `M2352W1` / `v5.2.154` ใน [docs/DEVICE_PROFILE_TEMPLATE.md](DEVICE_PROFILE_TEMPLATE.md) (คง `firmware_version: null` ในโค้ด)
 14. **Phase 4 (Part 2):** สร้าง `installer/protobuf_wire.py`, `installer/protocol.py`, [docs/PHASE4_BLE_PROTOCOL_RESEARCH.md](PHASE4_BLE_PROTOCOL_RESEARCH.md) และ `tests/test_installer_protocol.py` (รวมเป็น **40 tests**) โดยยังคงล็อก `protocol_verified=False`, `pairing_supported=False`, `can_transfer=False`
 15. **Phase 5 (Packaging & Reports):** เพิ่ม `packaging = ["pyinstaller>=6.6.0"]` ใน `pyproject.toml`, สร้าง `scripts/build_exe.py` และ `build_windows.bat`, ทดสอบ Build `RedmiWatchFaceStudio.exe` สำเร็จ (`5.06 MB` exe / `114.91 MB` bundle), เพิ่ม `tests/test_packaging_config.py` (รวมเป็น **42 tests**)
+16. **Compiler & UI Slot ID Update (2026-12-19):** ตั้งค่า `DEFAULT_WATCHFACE_ID = "167210065"` และ `RECOMMENDED_MAX_BIN_BYTES = 250 * 1024` ใน `compiler/encoder.py`, ปรับ dialog Compile ใน `app/window.py` และ Rebuild `RedmiWatchFaceStudio.exe`
 
 ---
 

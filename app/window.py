@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (
     QFileDialog,
     QGroupBox,
     QHBoxLayout,
+    QInputDialog,
     QLabel,
     QListWidget,
     QListWidgetItem,
@@ -812,6 +813,17 @@ class MainWindow(QMainWindow):
         dlg.exec()
 
     def action_compile_export(self) -> None:
+        from compiler.encoder import DEFAULT_WATCHFACE_ID, RECOMMENDED_MAX_BIN_BYTES
+
+        wf_id, ok = QInputDialog.getText(
+            self,
+            "Watchface Slot ID (Redmi Watch 5 Lite)",
+            "ใช้ Slot ID ที่ยืนยันแล้วบน M2352W1 (แนะนำ 167210065 เพื่อไม่ค้างตอนอัปโหลด):",
+            text=DEFAULT_WATCHFACE_ID,
+        )
+        if not ok or not wf_id.strip():
+            return
+
         default_name = f"{self.document.display_name}.bin"
         file_path, _ = QFileDialog.getSaveFileName(
             self,
@@ -830,10 +842,18 @@ class MainWindow(QMainWindow):
                 target,
                 profile=self.device_profile,
                 base_dir=self.document.base_dir,
+                watchface_id=wf_id.strip(),
             )
         except Exception as exc:  # noqa: BLE001
             QMessageBox.critical(self, "Compile ไม่สำเร็จ", str(exc))
             return
+
+        size_note = (
+            f"\n• คำเตือนขนาดไฟล์: {result.byte_size:,} ไบต์ เกินค่าแนะนำ "
+            f"{RECOMMENDED_MAX_BIN_BYTES:,} ไบต์ (ไฟล์ 724 KB เคยค้างตอนอัปโหลดบน M2352W1)"
+            if result.byte_size > RECOMMENDED_MAX_BIN_BYTES
+            else f"\n• ขนาดไฟล์อยู่ในช่วงปลอดภัย (≤ {RECOMMENDED_MAX_BIN_BYTES:,} ไบต์)"
+        )
 
         self.statusBar().showMessage(
             f"ส่งออก Container แล้ว: {result.output_path} ({result.byte_size} bytes)", 5000
@@ -848,9 +868,10 @@ class MainWindow(QMainWindow):
             f"Round-trip Structural Valid: {result.verification.structural_valid}\n"
             f"Flash Ready (ทดสอบบนนาฬิกาจริง): {result.verification.flash_ready}\n\n"
             "คำเตือนสำคัญ:\n"
-            "• โครงสร้าง Container (5A A5 34 12) ผ่านการทวนสอบแล้ว\n"
-            "• แต่สตรีมบีบอัดพิกเซล (0x43 0x08) ยังอยู่ในสถานะ Experimental และยังไม่ผ่านการทดสอบบน "
-            "Redmi Watch 5 Lite จริง — ห้ามแฟลชลงนาฬิกาจริงโดยไม่ตรวจสอบก่อน",
+            "• โครงสร้าง Container (5A A5 34 12) + ตาราง 0x03 + screen_count=1 + 4-byte align แล้ว"
+            f"{size_note}\n"
+            "• แต่สตรีมบีบอัดพิกเซล (0x43 0x08 0x20 0x00) ยังอยู่ในสถานะ Experimental — "
+            "ยังห้ามตั้ง flash_ready=True จนกว่าจะถอดรหัสและเปิดติดจริงบน M2352W1",
         )
 
     def action_installer_status(self) -> None:

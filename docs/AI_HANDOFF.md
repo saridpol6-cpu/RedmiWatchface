@@ -1,6 +1,6 @@
 # บันทึกส่งต่องานระหว่างโมเดล AI (AI HANDOFF)
 
-- **วันที่และเวลาจริง:** 2026-12-19 14:24 (Asia/Bangkok, UTC+7)
+- **วันที่และเวลาจริง:** 2026-12-19 14:29 (Asia/Bangkok, UTC+7)
 - **โมเดลที่ใช้ใน Session นี้:** Gemini Helium (Medium)
 - **Repository:** https://github.com/saridpol6-cpu/RedmiWatchface
 - **Branch:** `main`
@@ -20,6 +20,7 @@
 - บันทึกข้อมูลยืนยันจาก **Redmi Watch 5 Lite** จริงของเจ้าของโครงการใน [docs/DEVICE_PROFILE_TEMPLATE.md](DEVICE_PROFILE_TEMPLATE.md): Model Number `M2352W1`, Firmware `v5.2.154` (คง `firmware_version: null` ใน `device/device_profiles.json` ตามนโยบายไม่ hardcode)
 - **Phase 4 (Part 2):** สร้าง `installer/protobuf_wire.py`, `installer/protocol.py`, `tests/test_installer_protocol.py` และ [docs/PHASE4_BLE_PROTOCOL_RESEARCH.md](PHASE4_BLE_PROTOCOL_RESEARCH.md) (pure-Python Protobuf wire codec, CRC32 research framing, `WatchFaceTransferState`, dry-run `build_transfer_plan` — ล็อก `protocol_verified=False`, `can_transfer=False`)
 - **Phase 5 (Packaging):** เพิ่ม `packaging = ["pyinstaller>=6.6.0"]` ใน `pyproject.toml`, สร้าง `scripts/build_exe.py`, `build_windows.bat` และ `tests/test_packaging_config.py`; Build จริงได้ `dist/RedmiWatchFaceStudio/RedmiWatchFaceStudio.exe` (`5.06 MB` / `114.91 MB` bundle, ฝัง `templates/` และ `device/device_profiles.json` ครบ)
+- **Compiler & UI Slot ID Update:** ตั้ง `DEFAULT_WATCHFACE_ID = "167210065"` + `RECOMMENDED_MAX_BIN_BYTES = 250 * 1024` ใน `compiler/encoder.py`, เพิ่ม `--watchface-id` CLI, ปรับ Compile dialog ใน `app/window.py` ให้เลือก/ยืนยัน Slot ID และเตือนขนาดไฟล์เกิน 250 KB, แล้ว Rebuild `RedmiWatchFaceStudio.exe`
 
 ## 2. ไฟล์ที่สร้าง/แก้ไข
 

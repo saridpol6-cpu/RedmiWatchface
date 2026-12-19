@@ -5,7 +5,12 @@
 ---
 
 ## ยังไม่ออกเวอร์ชัน (Unreleased)
-วันที่ปรับปรุง: 2026-12-19 14:24 (Asia/Bangkok, UTC+7)
+วันที่ปรับปรุง: 2026-12-19 14:29 (Asia/Bangkok, UTC+7)
+
+### อัปเดต Compiler & Desktop App (`167210065` Slot ID + Size Guard — 2026-12-19 14:29 Asia/Bangkok, UTC+7)
+- ตั้งค่า `DEFAULT_WATCHFACE_ID = "167210065"` (Slot ID ที่ยืนยันแล้วว่าผ่านบน `M2352W1` / `v5.2.154`) และ `RECOMMENDED_MAX_BIN_BYTES = 250 * 1024` ใน `compiler/encoder.py` พร้อม flag `--watchface-id` ใน CLI
+- ปรับหน้าต่าง Compile ใน `app/window.py` (`RedmiWatchFaceStudio.exe`) ให้ยืนยัน/แก้ไข Watchface Slot ID (ค่าเริ่มต้น `167210065`), แจ้งเตือนหากขนาดไฟล์เกิน `250 KB`, และแสดงสถานะ `43 08 20 00` ตามจริง (`flash_ready=False`)
+- เพิ่ม assertion ใน `tests/test_compiler_phase3.py` และ Build `RedmiWatchFaceStudio.exe` ใหม่ด้วย `scripts/build_exe.py`
 
 ### ผลพิสูจน์ `watchface_id` vs `watchface_name` บนเครื่องจริง (2026-12-19 14:24 Asia/Bangkok, UTC+7)
 - **`CleanFace_SameId.bin`** (`watchface_id="167210065"`, `name="CleanFac1"`, `159 KB`): **PASSED** — ยืนยันว่าเปลี่ยนชื่อหน้าปัดได้อิสระเมื่อคง ID `167210065` เดิม

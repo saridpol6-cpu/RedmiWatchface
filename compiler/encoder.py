@@ -26,6 +26,13 @@ from project.schema import LayerType, WatchFaceProject
 from renderer.engine import RenderContext, ordered_layers, render_layer_tile, render_project
 from renderer.preview import SimulatedData
 
+# Hardware-verified EasyFace slot ID on Redmi Watch 5 Lite (M2352W1):
+# CleanFace.bin and CleanFace_SameId.bin (167210065) passed, whereas changing
+# the ID (167210066 / 990000001) froze during upload via Gadgetbridge.
+DEFAULT_WATCHFACE_ID = "167210065"
+# CleanFaceKms.bin (724 KB) froze during upload; warn above 250 KB.
+RECOMMENDED_MAX_BIN_BYTES = 250 * 1024
+
 # Observed 0x07 binding codes from CleanFace.face (Redmi Watch 5 Lite)
 LAYER_BINDING_CODES: dict[LayerType, int] = {
     LayerType.DIGITAL_CLOCK: 0x14011108,
@@ -95,7 +102,7 @@ def compile_project_bytes(
             value_bindings.append((val_id, binding_code, arr_id))
             image_arrays.append((arr_id, frame_bytes))
 
-    wf_id = watchface_id if watchface_id is not None else _derive_watchface_id(project)
+    wf_id = watchface_id if watchface_id is not None else DEFAULT_WATCHFACE_ID
     wf_name = project.metadata.name or "RedmiWatchFace"
 
     # Current container builder emits 1 screen header; keep screen_count=1 until AOD screen
@@ -155,6 +162,11 @@ def _main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("project_path", type=Path, help="Input .rwfs project file")
     parser.add_argument("output_path", type=Path, help="Output .bin / .face file")
+    parser.add_argument(
+        "--watchface-id",
+        default=DEFAULT_WATCHFACE_ID,
+        help=f"Watchface slot ID (default: {DEFAULT_WATCHFACE_ID})",
+    )
     args = parser.parse_args(argv)
 
     project = load_project(args.project_path)
@@ -162,6 +174,7 @@ def _main(argv: list[str] | None = None) -> int:
         project,
         args.output_path,
         base_dir=args.project_path.parent,
+        watchface_id=args.watchface_id,
     )
     payload = asdict(result)
     payload["output_path"] = str(result.output_path)
