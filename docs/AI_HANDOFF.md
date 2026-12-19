@@ -1,11 +1,11 @@
 # บันทึกส่งต่องานระหว่างโมเดล AI (AI HANDOFF)
 
-- **วันที่และเวลาจริง:** 2026-12-19 11:22 (Asia/Bangkok, UTC+7)
+- **วันที่และเวลาจริง:** 2026-12-19 11:25 (Asia/Bangkok, UTC+7)
 - **โมเดลที่ใช้ใน Session นี้:** Gemini Helium (Medium)
 - **Repository:** https://github.com/saridpol6-cpu/RedmiWatchface
 - **Branch:** `main`
 - **Base Commit ก่อนจบ Session นี้:** `6fede6ecfa538e1dc362dc94b2a94758fc39aa79`
-- **Phase / Milestone ปัจจุบัน:** **Phase 3 — Native Compiler (Software/Codec Complete, `flash_ready=False`)** + **Phase 4 (Part 2) — Offline Protobuf Wire & Protocol Research (`40/40 tests PASS`)**
+- **Phase / Milestone ปัจจุบัน:** **Phase 3 (Software/Codec Complete, `flash_ready=False`) + Phase 4 (Offline Protobuf/BLE Research) + Phase 5 (PyInstaller `.exe` Build Verified, `42/42 tests PASS`)**
 
 ---
 
@@ -19,6 +19,7 @@
 - แก้ไข `bthprops.cpl` 64-bit `HANDLE` truncation ใน `installer/bluetooth.py` และเพิ่มการอ่าน GAP `device_name` (`0x2A00`) (commit `36048da`)
 - บันทึกข้อมูลยืนยันจาก **Redmi Watch 5 Lite** จริงของเจ้าของโครงการใน [docs/DEVICE_PROFILE_TEMPLATE.md](DEVICE_PROFILE_TEMPLATE.md): Model Number `M2352W1`, Firmware `v5.2.154` (คง `firmware_version: null` ใน `device/device_profiles.json` ตามนโยบายไม่ hardcode)
 - **Phase 4 (Part 2):** สร้าง `installer/protobuf_wire.py`, `installer/protocol.py`, `tests/test_installer_protocol.py` และ [docs/PHASE4_BLE_PROTOCOL_RESEARCH.md](PHASE4_BLE_PROTOCOL_RESEARCH.md) (pure-Python Protobuf wire codec, CRC32 research framing, `WatchFaceTransferState`, dry-run `build_transfer_plan` — ล็อก `protocol_verified=False`, `can_transfer=False`)
+- **Phase 5 (Packaging):** เพิ่ม `packaging = ["pyinstaller>=6.6.0"]` ใน `pyproject.toml`, สร้าง `scripts/build_exe.py`, `build_windows.bat` และ `tests/test_packaging_config.py`; Build จริงได้ `dist/RedmiWatchFaceStudio/RedmiWatchFaceStudio.exe` (`5.06 MB` / `114.91 MB` bundle, ฝัง `templates/` และ `device/device_profiles.json` ครบ)
 
 ## 2. ไฟล์ที่สร้าง/แก้ไข
 
@@ -30,7 +31,8 @@
 | คำสั่ง | ผลลัพธ์ | รายละเอียด |
 | :--- | :--- | :--- |
 | `.\.venv\Scripts\python.exe -m ruff check .` | **PASS** | `All checks passed!` |
-| `$env:QT_QPA_PLATFORM="offscreen"; .\.venv\Scripts\python.exe -m pytest` | **PASS** | `40 passed` (0 warnings) |
+| `$env:QT_QPA_PLATFORM="offscreen"; .\.venv\Scripts\python.exe -m pytest` | **PASS** | `42 passed` (0 warnings) |
+| `.\.venv\Scripts\python.exe scripts\build_exe.py` | **PASS** | `RedmiWatchFaceStudio.exe` (`5.06 MB` / `114.91 MB`) |
 
 ## 4. ข้อตกลงทางเทคนิคที่ต้องรักษา
 

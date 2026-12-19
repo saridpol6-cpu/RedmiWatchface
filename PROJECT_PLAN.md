@@ -1,6 +1,6 @@
 # แผนการพัฒนาโครงการ (PROJECT PLAN) — REDMI WATCH FACE STUDIO
 
-ปรับปรุงล่าสุด: 2026-12-18 15:28 (Asia/Bangkok, UTC+7)
+ปรับปรุงล่าสุด: 2026-12-19 11:25 (Asia/Bangkok, UTC+7)
 
 ## ภาพรวมโครงการ
 
@@ -58,7 +58,7 @@
 ### PHASE 5 — Integration & Release (รอดำเนินการ)
 **เป้าหมาย:** ทดสอบครบวงจรบนอุปกรณ์จริง ปรับแต่งประสิทธิภาพ และสร้าง Windows Executable
 
-- [ ] Integration Testing และ Physical-device Testing
-- [ ] Build Windows Executable ด้วย PyInstaller
-- [ ] จัดทำ `docs/USER_GUIDE.md` และ `docs/TEST_REPORT.md` ภาษาไทย
+- [ ] Integration Testing (Software/CI ผ่านแล้ว 42/42) และ Physical-device Testing (รอยืนยันบนเครื่องจริง)
+- [x] Build Windows Executable ด้วย PyInstaller (`scripts/build_exe.py`, `build_windows.bat` -> `dist/RedmiWatchFaceStudio/RedmiWatchFaceStudio.exe`)
+- [x] จัดทำ `docs/USER_GUIDE.md` และ `docs/TEST_REPORT.md` ภาษาไทย
 - [ ] ตรวจสอบใบอนุญาต (`LICENSE`) ร่วมกับเจ้าของโครงการก่อนออก Release

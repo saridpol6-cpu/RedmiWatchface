@@ -25,6 +25,9 @@ dev = [
     "pytest>=8.2.0",
     "ruff>=0.4.0",
 ]
+packaging = [
+    "pyinstaller>=6.6.0",
+]
 
 [project.gui-scripts]
 rwfs-studio = "app.main:main"

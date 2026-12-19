@@ -1,11 +1,11 @@
 # รายงานผลการทดสอบ (TEST REPORT) — REDMI WATCH FACE STUDIO
 
-ปรับปรุงล่าสุด: 2026-12-19 10:52 (Asia/Bangkok, UTC+7)
+ปรับปรุงล่าสุด: 2026-12-19 11:25 (Asia/Bangkok, UTC+7)
 
 - **Repository:** https://github.com/saridpol6-cpu/RedmiWatchface
 - **Branch:** `main`
 - **Base Commit ที่ Clone มา:** `6fede6ecfa538e1dc362dc94b2a94758fc39aa79`
-- **สภาพแวดล้อมการทดสอบ:** Windows (64-bit), Python `3.11.9`, `PySide6-Essentials 6.12.1`, `Pillow 13.0.0`, `pydantic 2.14.4`, `construct 2.10.70`, `bleak 3.1.0`, `pytest 9.2.0`, `ruff 0.17.8`
+- **สภาพแวดล้อมการทดสอบ:** Windows (64-bit), Python `3.11.9`, `PySide6-Essentials 6.12.1`, `Pillow 13.0.0`, `pydantic 2.14.4`, `construct 2.10.70`, `bleak 3.1.0`, `pyinstaller 6.22.3`, `pytest 9.2.0`, `ruff 0.17.8`
 
 ---
 
@@ -14,7 +14,8 @@
 | Gate | คำสั่ง | สถานะ | ผลลัพธ์ |
 | :--- | :--- | :---: | :--- |
 | Lint (Ruff) | `.\.venv\Scripts\python.exe -m ruff check .` | **PASSED** | `All checks passed!` |
-| Unit + Offscreen Qt UI | `$env:QT_QPA_PLATFORM="offscreen"; .\.venv\Scripts\python.exe -m pytest` | **PASSED** | `35 passed in 2.64s` (0 warnings) |
+| Unit + Offscreen Qt UI | `$env:QT_QPA_PLATFORM="offscreen"; .\.venv\Scripts\python.exe -m pytest` | **PASSED** | `42 passed in 1.66s` (0 warnings) |
+| Windows Executable Build (PyInstaller) | `.\.venv\Scripts\python.exe scripts\build_exe.py` | **PASSED** | `RedmiWatchFaceStudio.exe` (`5.06 MB`), โฟลเดอร์รวม `114.91 MB`, ฝัง `templates/` และ `device/device_profiles.json` ครบ |
 
 ---
 
@@ -49,7 +50,7 @@
 | ทดสอบแสดงผล/ติดตั้งไฟล์ `.bin` จาก Phase 3 Compiler บนฮาร์ดแวร์จริง | **NOT RUN** | คงสถานะ `flash_ready=False` จนกว่าจะผ่านการทดสอบบนเครื่องจริง |
 | ถอดรหัสสตรีมพิกเซล `0x43 0x08` (`bd f7 00 8c ...`) แบบ Byte-for-byte กับไฟล์ตัวอย่างในเครื่อง | **NOT RUN** | โฟลเดอร์ `device_dumps/` ไม่ถูก Commit ขึ้น GitHub จึงไม่มีไฟล์อ้างอิงบนเครื่องนี้ |
 | Xiaomi Protobuf BLE Pairing / Transfer Protocol | **NOT RUN** | ล็อกอยู่ใน Research Mode เพื่อความปลอดภัย |
-| Windows Executable Packaging (`PyInstaller`) | **NOT RUN** | รอการยืนยันจากขั้นตอนทดสอบครบวงจรใน Phase 5 |
+| Windows Executable Packaging (`PyInstaller`) | **PASSED** | Build สำเร็จด้วย `scripts/build_exe.py` (`114.91 MB` onedir bundle) |
 
 ---
 

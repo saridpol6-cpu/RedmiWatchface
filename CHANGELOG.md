@@ -5,7 +5,13 @@
 ---
 
 ## ยังไม่ออกเวอร์ชัน (Unreleased)
-วันที่ปรับปรุง: 2026-12-19 11:22 (Asia/Bangkok, UTC+7)
+วันที่ปรับปรุง: 2026-12-19 11:25 (Asia/Bangkok, UTC+7)
+
+### เพิ่มใหม่ — Phase 5: Windows Executable Packaging (`PyInstaller`) & Integration Verification (2026-12-19 11:25 Asia/Bangkok, UTC+7)
+- เพิ่ม optional dependency `packaging = ["pyinstaller>=6.6.0"]` ใน `pyproject.toml`
+- สร้าง [scripts/build_exe.py](scripts/build_exe.py) และ [build_windows.bat](build_windows.bat) สำหรับสร้าง Windows Executable (`dist/RedmiWatchFaceStudio/RedmiWatchFaceStudio.exe` แบบ `--onedir --windowed` พร้อมฝัง `templates/` และ `device/device_profiles.json`)
+- ทดสอบ Build จริงด้วย `PyInstaller 6.22.3` สำเร็จ (`RedmiWatchFaceStudio.exe` `5.06 MB`, โฟลเดอร์รวม `114.91 MB`; ไม่ commit `dist/`, `pyinstaller_build/`, `*.spec`)
+- เพิ่ม [tests/test_packaging_config.py](tests/test_packaging_config.py) (2 tests) รวมเป็น **42 tests** และอัปเดต [docs/TEST_REPORT.md](docs/TEST_REPORT.md)
 
 ### เพิ่มใหม่ — Phase 4 (Part 2): Offline Xiaomi Protobuf Wire Codec & Protocol Framing (2026-12-19 11:22 Asia/Bangkok, UTC+7)
 - สร้าง `installer/protobuf_wire.py` (Pure-Python Protobuf wire encoder/decoder สำหรับ `varint`, `length-delimited`, `fixed32` ไม่เพิ่ม dependency ภายนอก)
