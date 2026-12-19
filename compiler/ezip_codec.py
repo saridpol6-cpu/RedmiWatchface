@@ -71,8 +71,14 @@ def encode_sifli_ezip_payload(
     *,
     chip: str = "sf52x",
     ezip_path: str | Path | None = None,
+    max_palette_colors: int | None = 254,
 ) -> bytes:
-    """Encode an RGBA Pillow image into raw SiFli eZip payload (`u32 BE len + 43 08 20 00 ...`)."""
+    """Encode an RGBA Pillow image into raw SiFli eZip payload (`u32 BE len + 43 08 20 00 ...`).
+
+    When `max_palette_colors` is set (default 254), images with >254 unique RGBA
+    colors are quantized via FASTOCTREE so SiFli `sf52x` emits `43 08 20 00`
+    indexed palette blocks matching stock Redmi Watch 5 Lite `.face` files.
+    """
     exe = find_ezip_binary(ezip_path)
     if exe is None:
         raise FileNotFoundError(
@@ -81,6 +87,13 @@ def encode_sifli_ezip_payload(
         )
 
     rgba = image.convert("RGBA")
+    if max_palette_colors is not None:
+        unique_colors = rgba.getcolors(maxcolors=max_palette_colors)
+        if unique_colors is None:
+            rgba = rgba.quantize(
+                colors=max_palette_colors,
+                method=Image.Quantize.FASTOCTREE,
+            ).convert("RGBA")
     with tempfile.TemporaryDirectory(prefix="rwfs_ezip_enc_") as tmp:
         tmp_dir = Path(tmp)
         in_png = tmp_dir / "input.png"
