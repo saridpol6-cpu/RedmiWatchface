@@ -5,7 +5,11 @@
 ---
 
 ## ยังไม่ออกเวอร์ชัน (Unreleased)
-วันที่ปรับปรุง: 2026-12-19 15:42 (Asia/Bangkok, UTC+7)
+วันที่ปรับปรุง: 2026-12-19 15:52 (Asia/Bangkok, UTC+7)
+
+### เพิ่มใหม่ — รองรับภาพหลายเฟรม (Multi-frame Image Layers) ใน Preview Engine (2026-12-19 15:52 Asia/Bangkok, UTC+7)
+- เพิ่ม `_select_image_asset_ref` ใน `renderer/engine.py` ให้เลเยอร์ `IMAGE` ที่กำหนด `properties["frames"]` และ `binding` (เช่น `battery.percent` หรือ `steps.progress`) สลับเฟรมภาพอัตโนมัติตามค่าจำลองแบบเรียลไทม์ทั้งบน Canvas และโหมด Watch Preview (`F6`)
+- เพิ่ม `test_multi_frame_image_switches_by_battery_level` ใน `tests/test_renderer.py` รวมเป็น **46 tests PASS** และ Rebuild `RedmiWatchFaceStudio.exe`
 
 ### เพิ่มใหม่ — โหมด Watch Preview (F6) ใน RedmiWatchFaceStudio (2026-12-19 15:42 Asia/Bangkok, UTC+7)
 - สร้าง `designer/preview_dialog.py` (`WatchPreviewDialog`) แสดงหน้าปัดขนาดจริง `410 × 502` ในกรอบนาฬิกา Redmi Watch 5 Lite แบบสะอาดตา พร้อมสลับ **Active / AOD Mode**, เดินเวลาจริงทุก 1 วินาที (`Live Clock`), สไลเดอร์จำลองแบตเตอรี่/ชีพจร/ก้าว/แคลอรี่, แสดงค่า `AOD Lit Pixels %` และปุ่มส่งออก PNG

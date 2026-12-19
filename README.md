@@ -1,11 +1,11 @@
 # REDMI WATCH FACE STUDIO
 
-ปรับปรุงล่าสุด: 2026-12-19 15:42 (Asia/Bangkok, UTC+7)
+ปรับปรุงล่าสุด: 2026-12-19 15:52 (Asia/Bangkok, UTC+7)
 
 โปรแกรม Windows Desktop แบบอิสระสำหรับออกแบบ แก้ไข จำลอง ตรวจสอบ สร้างไฟล์ Native Watch Face และวิจัยระบบติดตั้งหน้าปัดสำหรับ **Xiaomi Redmi Watch 5 Lite** โดยพัฒนาสถาปัตยกรรม Editor, Project Format (`.rwfs`), Preview Engine, Native Compiler และ Installer Research ภายในโครงการเอง ไม่พึ่งพา Mi Create หรือ EasyFace เป็น dependency หลัก
 
 - **Repository หลัก:** https://github.com/saridpol6-cpu/RedmiWatchface
-- **สถานะปัจจุบัน:** **Phase 1–5 (Software/UI/SiFli eZip `43 08 20 00`/Packaging Complete — `45/45 tests PASS`, `RedmiWatchFaceStudio.exe` Ready)** — ยืนยันฮาร์ดแวร์ `M2352W1` / `v5.2.154`: `CleanFace.bin` และ `CleanFace_SameId.bin` (`167210065`) **PASSED**; คง `flash_ready=False` จนกว่าจะทดสอบเปิดไฟล์จาก eZip Compiler บนเครื่องจริง
+- **สถานะปัจจุบัน:** **Phase 1–5 (Software/UI/SiFli eZip `43 08 20 00`/Multi-frame Preview/Packaging Complete — `46/46 tests PASS`, `RedmiWatchFaceStudio.exe` Ready)** — ยืนยันฮาร์ดแวร์ `M2352W1` / `v5.2.154`: `CleanFace.bin` และ `CleanFace_SameId.bin` (`167210065`) **PASSED**; คง `flash_ready=False` จนกว่าจะทดสอบเปิดไฟล์จาก eZip Compiler บนเครื่องจริง
 
 ---
 
@@ -106,7 +106,7 @@ RedmiWatchface/
 ├── compiler/           # Phase 1 Binary Parser Prototype และ Structural Verifier
 ├── installer/          # BLE Installer Research Mode & Safety Guardrails
 ├── templates/          # เทมเพลตโปรเจกต์ .rwfs เริ่มต้น (410x502)
-├── tests/              # ชุดทดสอบอัตโนมัติ (pytest — 45 tests)
+├── tests/              # ชุดทดสอบอัตโนมัติ (pytest — 46 tests)
 ├── docs/               # เอกสารสถาปัตยกรรม วิจัย คู่มือ และ AI Handoff
 └── .github/workflows/  # GitHub Actions CI (Windows + Python 3.11 + ruff + pytest)
 ```

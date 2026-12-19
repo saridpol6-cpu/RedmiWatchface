@@ -214,9 +214,23 @@ def _draw_progress(
         draw.arc(box, -90, -90 + 360 * frac, fill=color, width=stroke)
 
 
+def _select_image_asset_ref(layer: WatchFaceLayer, data: SimulatedData) -> str | None:
+    """Pick the active frame asset key for multi-frame bound image layers."""
+    frames = layer.properties.get("frames")
+    if isinstance(frames, list) and frames:
+        source = layer.binding.source if layer.binding else None
+        if source is None:
+            binding = resolve_binding(layer)
+            source = binding[0] if binding else None
+        frac = data.fraction(source) if source else 0.0
+        idx = max(0, min(len(frames) - 1, int(round(frac * (len(frames) - 1)))))
+        return str(frames[idx])
+    return layer.asset_ref
+
+
 def _draw_image(tile: Image.Image, layer: WatchFaceLayer, ctx: RenderContext) -> None:
     w, h = tile.size
-    src = ctx.get_image(layer.asset_ref)
+    src = ctx.get_image(_select_image_asset_ref(layer, ctx.data))
     if src is None:
         draw = ImageDraw.Draw(tile)
         magenta = (236, 72, 153, 255)

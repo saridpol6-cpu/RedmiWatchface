@@ -87,3 +87,36 @@ def test_resolve_layer_text_for_simulated_sensors() -> None:
     assert resolve_layer_text(doc.find_layer(batt.id, "active"), sim) == "64%"  # type: ignore[arg-type]
     assert resolve_layer_text(doc.find_layer(hr.id, "active"), sim) == "77 bpm"  # type: ignore[arg-type]
     assert resolve_layer_text(doc.find_layer(txt.id, "active"), sim) == "REDMI 5 LITE"  # type: ignore[arg-type]
+
+
+def test_multi_frame_image_switches_by_battery_level(tmp_path: Path) -> None:
+    from project.schema import DataBinding
+
+    red_png = tmp_path / "red.png"
+    green_png = tmp_path / "green.png"
+    Image.new("RGBA", (16, 16), (255, 0, 0, 255)).save(red_png)
+    Image.new("RGBA", (16, 16), (0, 255, 0, 255)).save(green_png)
+
+    doc = EditorDocument.new_blank()
+    red_key = doc.add_image_asset("batt_red", encode_image_file_as_data_uri(red_png))
+    green_key = doc.add_image_asset("batt_green", encode_image_file_as_data_uri(green_png))
+    img_layer = doc.add_layer(LayerType.IMAGE)
+    doc.update_layer(
+        img_layer.id,
+        "active",
+        x=100,
+        y=100,
+        width=40,
+        height=40,
+        asset_ref=red_key,
+        binding=DataBinding(source="battery.percent", format_pattern="{}%", status="simulated"),
+        properties={"frames": [red_key, green_key]},
+    )
+
+    low_frame = render_project(doc.project, SimulatedData(battery_percent=5), mode="active")
+    high_frame = render_project(doc.project, SimulatedData(battery_percent=95), mode="active")
+
+    lr, lg, _, _ = low_frame.getpixel((120, 120))
+    hr, hg, _, _ = high_frame.getpixel((120, 120))
+    assert lr > 200 and lg < 50
+    assert hg > 200 and hr < 50

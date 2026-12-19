@@ -1,6 +1,6 @@
 # บันทึกส่งต่องานระหว่างโมเดล AI (AI HANDOFF)
 
-- **วันที่และเวลาจริง:** 2026-12-19 15:42 (Asia/Bangkok, UTC+7)
+- **วันที่และเวลาจริง:** 2026-12-19 15:52 (Asia/Bangkok, UTC+7)
 - **โมเดลที่ใช้ใน Session นี้:** Gemini Helium (Medium)
 - **Repository:** https://github.com/saridpol6-cpu/RedmiWatchface
 - **Branch:** `main`
@@ -23,6 +23,7 @@
 - **Compiler & UI Slot ID Update:** ตั้ง `DEFAULT_WATCHFACE_ID = "167210065"` + `RECOMMENDED_MAX_BIN_BYTES = 250 * 1024` ใน `compiler/encoder.py`, เพิ่ม `--watchface-id` CLI, ปรับ Compile dialog ใน `app/window.py` ให้เลือก/ยืนยัน Slot ID และเตือนขนาดไฟล์เกิน 250 KB, แล้ว Rebuild `RedmiWatchFaceStudio.exe`
 - **SiFli SF52x eZip (`43 08 20 00`) Codec Complete:** ยืนยัน `Redmi Watch 5 Lite` = SiFli SF32LB523, ถอด `CleanFace.face` เป็น PNG จริงได้ 100% ด้วย `OpenSiFli` `ezip.exe` (Apache-2.0), สร้าง `compiler/ezip_codec.py`, เชื่อมเข้ากับ `compiler/encoder.py` (`--codec auto|ezip|rle`) + `compiler/compression.py`, เพิ่ม `templates/activity_track_410x502.rwfs` และผ่าน **44/44 pytest** (สร้าง `device_dumps/ActivityTrack_Minimal_eZip.bin` 29KB + `ActivityTrack_eZip.bin` 32KB รอทดสอบบนเครื่องจริง)
 - **Watch Preview Mode (`F6`):** เพิ่ม `designer/preview_dialog.py` (`WatchPreviewDialog` กรอบนาฬิกา 410×502, สลับ Active/AOD, Live Clock 1s, สไลเดอร์เซนเซอร์, ส่งออก PNG) เชื่อมเมนู/Toolbar ใน `app/window.py`, เพิ่ม test ใน `tests/test_desktop_ui.py` (**45/45 PASS**) และ Rebuild `RedmiWatchFaceStudio.exe`
+- **Multi-frame Bound Image Layers:** เพิ่ม `_select_image_asset_ref` ใน `renderer/engine.py` รองรับ `properties["frames"]` สลับภาพตาม `battery.percent` / `steps.progress` อัตโนมัติ, เพิ่ม test ใน `tests/test_renderer.py` (**46/46 PASS**) และ Rebuild `RedmiWatchFaceStudio.exe`
 
 ## 2. ไฟล์ที่สร้าง/แก้ไข
 
@@ -34,7 +35,7 @@
 | คำสั่ง | ผลลัพธ์ | รายละเอียด |
 | :--- | :--- | :--- |
 | `.\.venv\Scripts\python.exe -m ruff check .` | **PASS** | `All checks passed!` |
-| `$env:QT_QPA_PLATFORM="offscreen"; .\.venv\Scripts\python.exe -m pytest` | **PASS** | `45 passed` (0 warnings) |
+| `$env:QT_QPA_PLATFORM="offscreen"; .\.venv\Scripts\python.exe -m pytest` | **PASS** | `46 passed` (0 warnings) |
 | `.\.venv\Scripts\python.exe scripts\build_exe.py` | **PASS** | `RedmiWatchFaceStudio.exe` (`5.06 MB` / `114.91 MB`) |
 
 ## 4. ข้อตกลงทางเทคนิคที่ต้องรักษา
