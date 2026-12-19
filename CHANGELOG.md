@@ -5,7 +5,13 @@
 ---
 
 ## ยังไม่ออกเวอร์ชัน (Unreleased)
-วันที่ปรับปรุง: 2026-12-19 15:25 (Asia/Bangkok, UTC+7)
+วันที่ปรับปรุง: 2026-12-19 15:42 (Asia/Bangkok, UTC+7)
+
+### เพิ่มใหม่ — โหมด Watch Preview (F6) ใน RedmiWatchFaceStudio (2026-12-19 15:42 Asia/Bangkok, UTC+7)
+- สร้าง `designer/preview_dialog.py` (`WatchPreviewDialog`) แสดงหน้าปัดขนาดจริง `410 × 502` ในกรอบนาฬิกา Redmi Watch 5 Lite แบบสะอาดตา พร้อมสลับ **Active / AOD Mode**, เดินเวลาจริงทุก 1 วินาที (`Live Clock`), สไลเดอร์จำลองแบตเตอรี่/ชีพจร/ก้าว/แคลอรี่, แสดงค่า `AOD Lit Pixels %` และปุ่มส่งออก PNG
+- เชื่อมเข้าเมนู **Preview → เปิดโหมด Preview นาฬิกา (410×502)… (`F6`)** และปุ่มบน Toolbar ใน `app/window.py`
+- แก้ไขชื่อ Data Binding ใน `templates/activity_track_410x502.rwfs` (`heart_rate.bpm`, `steps.count`, `calories.kcal`, `battery.percent`) ให้แสดงค่าจำลองจริงในโหมด Preview
+- เพิ่ม `test_watch_preview_dialog_renders_active_and_aod` ใน `tests/test_desktop_ui.py` (รวมเป็น **45 tests PASS**) และ Rebuild `RedmiWatchFaceStudio.exe`
 
 ### ปิดงาน Codec `43 08 20 00` (SiFli SF32LB523 eZip — 2026-12-19 15:25 Asia/Bangkok, UTC+7)
 - ยืนยันว่า **Redmi Watch 5 Lite (`M2352W1`)** ใช้ชิป **SiFli SF32LB523** และสตรีม `43 08 20 00` ใน `CleanFace.face` คือ **SiFli SF52x eZip** ทางการ (`OpenSiFli/SiFli-SDK`, Apache-2.0) — ถอดรหัส Preview ของ `CleanFace.face` ออกมาเป็น PNG จริงได้ 100% และเข้ารหัสกลับได้หัว `43 08 20 00` + พาเลตตรงไบต์ต่อไบต์

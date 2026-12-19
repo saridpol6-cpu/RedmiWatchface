@@ -334,6 +334,12 @@ class MainWindow(QMainWindow):
 
         # --- Preview ---
         preview_menu = menubar.addMenu("&Preview")
+        act_watch_preview = self._add_action(
+            preview_menu,
+            "เปิดโหมด Preview นาฬิกา (410×502)…",
+            self.action_watch_preview,
+            "F6",
+        )
         act_export_png = self._add_action(
             preview_menu, "ส่งออก PNG ความละเอียด 410×502…", self.action_export_preview
         )
@@ -374,6 +380,7 @@ class MainWindow(QMainWindow):
         toolbar.addAction(self.act_undo)
         toolbar.addAction(self.act_redo)
         toolbar.addSeparator()
+        toolbar.addAction(act_watch_preview)
         toolbar.addAction(act_export_png)
         toolbar.addAction(act_inspect_bin)
         toolbar.addAction(act_compile)
@@ -751,6 +758,19 @@ class MainWindow(QMainWindow):
             self.document.remove_image_asset(key)
         except ValueError as exc:
             QMessageBox.warning(self, "ไม่สามารถลบรูปภาพ", str(exc))
+
+    def action_watch_preview(self) -> None:
+        from designer.preview_dialog import WatchPreviewDialog
+
+        self.simulation_panel.apply_to(self.sim_data)
+        dlg = WatchPreviewDialog(
+            self.document.project,
+            base_dir=self.document.base_dir,
+            initial_mode=self.scope,
+            initial_sim=self.sim_data,
+            parent=self,
+        )
+        dlg.exec()
 
     def action_export_preview(self) -> None:
         suffix = "aod" if self.scope == "aod" else "active"

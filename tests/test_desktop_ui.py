@@ -76,3 +76,23 @@ def test_main_window_lifecycle_edit_undo_and_save(qapp: QApplication, tmp_path: 
         assert len(win2.document.layers("aod")) == 2
     finally:
         win2.close()
+
+
+def test_watch_preview_dialog_renders_active_and_aod(qapp: QApplication) -> None:
+    from designer.preview_dialog import WatchPreviewDialog
+
+    doc = EditorDocument.from_template()
+    dlg = WatchPreviewDialog(doc.project, base_dir=doc.base_dir, initial_mode="active")
+    try:
+        assert dlg.mode == "active"
+        assert not dlg.preview_label.pixmap().isNull()
+        assert "410 × 502" in dlg.info_label.text()
+
+        dlg.sld_batt.setValue(42)
+        dlg.sld_hr.setValue(96)
+        dlg.set_mode("aod")
+        assert dlg.mode == "aod"
+        assert "AOD Lit Pixels" in dlg.info_label.text()
+        assert not dlg.preview_label.pixmap().isNull()
+    finally:
+        dlg.close()

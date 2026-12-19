@@ -88,8 +88,8 @@
       "asset_ref": null,
       "font_ref": null,
       "binding": {
-        "source": "sensor.heart_rate",
-        "format_pattern": "{value}",
+        "source": "heart_rate.bpm",
+        "format_pattern": "{}",
         "status": "simulated"
       },
       "properties": {
@@ -118,8 +118,8 @@
       "asset_ref": null,
       "font_ref": null,
       "binding": {
-        "source": "sensor.heart_rate",
-        "format_pattern": "{value}",
+        "source": "heart_rate.bpm",
+        "format_pattern": "{}",
         "status": "simulated"
       },
       "properties": {
@@ -216,8 +216,8 @@
       "asset_ref": null,
       "font_ref": null,
       "binding": {
-        "source": "activity.calories",
-        "format_pattern": "{value}",
+        "source": "calories.kcal",
+        "format_pattern": "{}",
         "status": "simulated"
       },
       "properties": {
@@ -244,8 +244,8 @@
       "asset_ref": null,
       "font_ref": null,
       "binding": {
-        "source": "activity.steps",
-        "format_pattern": "{value}",
+        "source": "steps.count",
+        "format_pattern": "{}",
         "status": "simulated"
       },
       "properties": {
@@ -296,8 +296,8 @@
       "asset_ref": null,
       "font_ref": null,
       "binding": {
-        "source": "activity.steps",
-        "format_pattern": "{value}",
+        "source": "steps.count",
+        "format_pattern": "{}",
         "status": "simulated"
       },
       "properties": {
@@ -347,8 +347,8 @@
       "asset_ref": null,
       "font_ref": null,
       "binding": {
-        "source": "activity.calories",
-        "format_pattern": "{value}",
+        "source": "calories.kcal",
+        "format_pattern": "{}",
         "status": "simulated"
       },
       "properties": {
@@ -374,8 +374,8 @@
       "asset_ref": null,
       "font_ref": null,
       "binding": {
-        "source": "device.battery_pct",
-        "format_pattern": "{value}%",
+        "source": "battery.percent",
+        "format_pattern": "{}%",
         "status": "simulated"
       },
       "properties": {
@@ -402,8 +402,8 @@
       "asset_ref": null,
       "font_ref": null,
       "binding": {
-        "source": "device.battery_pct",
-        "format_pattern": "{value}%",
+        "source": "battery.percent",
+        "format_pattern": "{}%",
         "status": "simulated"
       },
       "properties": {

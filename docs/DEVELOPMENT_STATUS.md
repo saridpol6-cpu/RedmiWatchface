@@ -1,6 +1,6 @@
 # สถานะการพัฒนาอย่างเป็นทางการ (DEVELOPMENT STATUS)
 
-ปรับปรุงล่าสุด: 2026-12-19 15:25 (Asia/Bangkok, UTC+7)
+ปรับปรุงล่าสุด: 2026-12-19 15:42 (Asia/Bangkok, UTC+7)
 
 - **Repository:** https://github.com/saridpol6-cpu/RedmiWatchface
 - **Branch:** `main`
@@ -35,13 +35,14 @@
 15. **Phase 5 (Packaging & Reports):** เพิ่ม `packaging = ["pyinstaller>=6.6.0"]` ใน `pyproject.toml`, สร้าง `scripts/build_exe.py` และ `build_windows.bat`, ทดสอบ Build `RedmiWatchFaceStudio.exe` สำเร็จ (`5.06 MB` exe / `114.91 MB` bundle), เพิ่ม `tests/test_packaging_config.py` (รวมเป็น **42 tests**)
 16. **Compiler & UI Slot ID Update (2026-12-19):** ตั้งค่า `DEFAULT_WATCHFACE_ID = "167210065"` และ `RECOMMENDED_MAX_BIN_BYTES = 250 * 1024` ใน `compiler/encoder.py`, ปรับ dialog Compile ใน `app/window.py` และ Rebuild `RedmiWatchFaceStudio.exe`
 17. **SiFli SF52x eZip (`43 08 20 00`) Codec Complete (2026-12-19):** ยืนยัน `M2352W1` = ชิป SiFli SF32LB523, ถอดรหัส `CleanFace.face` เป็น PNG จริงได้ 100%, สร้าง `compiler/ezip_codec.py`, เพิ่มเทมเพลต `templates/activity_track_410x502.rwfs`, และผ่านชุดทดสอบ **44/44 tests** (`flash_ready=False` รอทดสอบเปิด `ActivityTrack_Minimal_eZip.bin` / `ActivityTrack_eZip.bin` บนเครื่องจริง)
+18. **Watch Preview Mode (F6) (2026-12-19):** สร้าง `designer/preview_dialog.py` (`WatchPreviewDialog` พร้อมกรอบนาฬิกา, Active/AOD, Live Clock 1s, สไลเดอร์จำลองเซนเซอร์ และปุ่มส่งออก PNG), เชื่อมใน `app/window.py`, เพิ่ม `test_watch_preview_dialog_renders_active_and_aod` (**45/45 tests PASS**) และ Rebuild `RedmiWatchFaceStudio.exe`
 
 ---
 
 ## 2. คำสั่งทดสอบและผลการทดสอบล่าสุด
 
 - `.\.venv\Scripts\python.exe -m ruff check .` -> **PASS** (`All checks passed!`)
-- `$env:QT_QPA_PLATFORM="offscreen"; .\.venv\Scripts\python.exe -m pytest` -> **PASS** (`44 passed`, 0 warnings)
+- `$env:QT_QPA_PLATFORM="offscreen"; .\.venv\Scripts\python.exe -m pytest` -> **PASS** (`45 passed`, 0 warnings)
 - `.\.venv\Scripts\python.exe scripts\build_exe.py` -> **PASS** (`dist/RedmiWatchFaceStudio/RedmiWatchFaceStudio.exe`, `5.06 MB` / `114.91 MB` bundle)
 
 ---
