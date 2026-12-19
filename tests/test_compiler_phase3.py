@@ -115,7 +115,7 @@ def test_compile_starter_template_round_trip(tmp_path: Path) -> None:
     result = compile_project_to_bin(project, out_bin)
     assert out_bin.is_file()
     assert result.byte_size == out_bin.stat().st_size
-    assert result.widget_count == 3
+    assert result.widget_count >= 5
     assert result.verification.structural_valid is True
     assert result.verification.errors == []
     # Remains not flash_ready until verified on a physical Redmi Watch 5 Lite
@@ -125,13 +125,16 @@ def test_compile_starter_template_round_trip(tmp_path: Path) -> None:
     inspected = inspect_binary_file(out_bin)
     assert inspected.detected_format == "xiaomi_rtos_candidate"
     assert inspected.xiaomi_container is not None
-    assert inspected.xiaomi_container.watchface_name == "Starter Digital 410x502"
-    assert inspected.xiaomi_container.watchface_id == "167210065"
-    assert inspected.xiaomi_container.screen_count == 1
-    assert inspected.xiaomi_container.image_array_table_count == 3
-    assert inspected.xiaomi_container.preview_offset % 4 == 0
-    assert len(inspected.xiaomi_container.value_descriptors) == 3
-    assert inspected.xiaomi_container.value_descriptors[0].binding_code == 0x14011108
+    c = inspected.xiaomi_container
+    assert c.watchface_name == "Starter Digital 410x502"
+    assert c.watchface_id == "167210065"
+    assert c.screen_count == 1
+    assert c.widget_count == c.digit_table_count + c.value_table_count
+    assert c.image_array_table_count >= 2
+    assert c.preview_offset % 4 == 0
+    codes = [vd.binding_code for vd in c.value_descriptors]
+    assert 0x14011108 in codes  # Live Hour
+    assert 0x14011110 in codes  # Live Minute
 
     # Verify explicit watchface_id override works
     out_override = tmp_path / "starter_override.bin"

@@ -227,25 +227,45 @@ def build_xiaomi_container(
     widgets: list[tuple[int, int, int, bytes]],
     preview_block: bytes,
     value_bindings: list[tuple[int, int, int]] | None = None,
+    value_descriptors_raw: list[tuple[int, bytes]] | None = None,
     image_arrays: list[tuple[int, bytes]] | None = None,
+    placements: list[tuple[int, int, int]] | None = None,
     screen_count: int = 1,
 ) -> bytes:
     """Assemble a `5A A5 34 12` container matching the observed Redmi Watch 5 Lite layout.
 
-    Each item in `widgets` is `(element_id, x, y, extra_payload_bytes)`.
-    Optional `value_bindings` is `[(element_id, binding_code, image_array_id), ...]`.
-    Optional `image_arrays` is `[(image_array_id, raw_array_payload), ...]`.
-    All payload blocks are 4-byte aligned, matching `CleanFace.face` / `CleanFaceKms.face`.
+    Each item in `widgets` is `(element_id, x, y, extra_payload_bytes)` for `0x02` static images.
+    Optional `value_bindings` is `[(element_id, binding_code, image_array_id), ...]` (20-byte
+    numeric descriptors). Optional `value_descriptors_raw` is `[(element_id, raw_bytes), ...]`
+    for variable-length `0x07` descriptors (e.g. 20B numeric, 44B weekday, 104B battery switch).
+    Optional `image_arrays` is `[(image_array_id, raw_array_payload), ...]` for `0x03` arrays.
+    Optional `placements` is `[(element_id, x, y), ...]` in z-order covering BOTH `0x02` and
+    `0x07` widgets (`widget_count == count_0x02 + count_0x07`), matching `CleanFace.face`.
+    All payload blocks are 4-byte aligned.
     """
-    bindings = value_bindings or []
+    raw_val_descs: list[tuple[int, bytes]] = list(value_descriptors_raw or [])
+    for val_elem_id, binding_code, image_array_id in value_bindings or []:
+        raw_val_descs.append(
+            (
+                val_elem_id,
+                struct.pack("<5I", binding_code, 0x03E80000, image_array_id, 0, 0),
+            )
+        )
     arrays = image_arrays or []
-    widget_count = len(widgets)
+    resolved_placements: list[tuple[int, int, int]] = (
+        list(placements)
+        if placements is not None
+        else [(elem_id, x, y) for elem_id, x, y, _ in widgets]
+    )
+
+    widget_count = len(resolved_placements)
+    static_count = len(widgets)
     array_count = len(arrays)
-    value_count = len(bindings)
+    value_count = len(raw_val_descs)
 
     widget_table_bytes = widget_count * 16
     elem_table_offset = WIDGET_TABLE_OFFSET + widget_table_bytes
-    elem_table_bytes = widget_count * 16
+    elem_table_bytes = static_count * 16
     array_table_offset = elem_table_offset + elem_table_bytes
     array_table_bytes = array_count * 16
     value_table_offset = array_table_offset + array_table_bytes
@@ -253,22 +273,30 @@ def build_xiaomi_container(
     descriptors_offset = value_table_offset + value_table_bytes
     descriptors_bytes = widget_count * 16
     value_desc_offset = descriptors_offset + descriptors_bytes
-    value_desc_bytes = value_count * 20
-    payload_base = value_desc_offset + value_desc_bytes
+
+    value_table = bytearray()
+    value_descriptors = bytearray()
+    for val_elem_id, desc_bytes in raw_val_descs:
+        _pad4(value_descriptors)
+        vdesc_off = value_desc_offset + len(value_descriptors)
+        value_table.extend(struct.pack("<4I", val_elem_id, 0, vdesc_off, len(desc_bytes)))
+        value_descriptors.extend(desc_bytes)
+    _pad4(value_descriptors)
+    payload_base = value_desc_offset + len(value_descriptors)
 
     widget_table = bytearray()
-    elem_table = bytearray()
-    array_table = bytearray()
-    value_table = bytearray()
     descriptors = bytearray()
-    value_descriptors = bytearray()
-    payloads = bytearray()
-
-    for idx, (elem_id, x, y, extra_payload) in enumerate(widgets):
-        _pad4(payloads)
+    for idx, (elem_id, x, y) in enumerate(resolved_placements):
         desc_off = descriptors_offset + idx * 16
         widget_table.extend(struct.pack("<4I", idx, 0, desc_off, 16))
         descriptors.extend(struct.pack("<IHHII", elem_id, x & 0xFFFF, y & 0xFFFF, 0, 0))
+
+    elem_table = bytearray()
+    array_table = bytearray()
+    payloads = bytearray()
+
+    for elem_id, _x, _y, extra_payload in widgets:
+        _pad4(payloads)
         payload_off = payload_base + len(payloads)
         elem_table.extend(struct.pack("<4I", elem_id, 0, payload_off, len(extra_payload)))
         payloads.extend(extra_payload)
@@ -278,13 +306,6 @@ def build_xiaomi_container(
         arr_off = payload_base + len(payloads)
         array_table.extend(struct.pack("<4I", arr_id, 0, arr_off, len(arr_payload)))
         payloads.extend(arr_payload)
-
-    for idx, (val_elem_id, binding_code, image_array_id) in enumerate(bindings):
-        vdesc_off = value_desc_offset + idx * 20
-        value_table.extend(struct.pack("<4I", val_elem_id, 0, vdesc_off, 20))
-        value_descriptors.extend(
-            struct.pack("<5I", binding_code, 0x03E80000, image_array_id, 0, 0)
-        )
 
     _pad4(payloads)
     preview_offset = payload_base + len(payloads)
@@ -319,11 +340,11 @@ def build_xiaomi_container(
     screen_header = struct.pack(
         "<21I",
         preview_offset,  # 0xAC: screen_size
-        widget_count,  # 0xB0: widget_count
+        widget_count,  # 0xB0: widget_count (0x02 + 0x07)
         WIDGET_TABLE_OFFSET,  # 0xB4: widget_table_offset
         0,  # 0xB8
         elem_table_offset,  # 0xBC: image_table_0x02 offset
-        widget_count,  # 0xC0: count_0x02
+        static_count,  # 0xC0: count_0x02
         elem_table_offset,  # 0xC4: image_table_0x02 offset
         array_count,  # 0xC8: count_0x03
         array_table_offset,  # 0xCC: image_array_table_0x03 offset

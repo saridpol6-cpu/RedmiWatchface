@@ -870,7 +870,7 @@ class MainWindow(QMainWindow):
                 profile=self.device_profile,
                 base_dir=self.document.base_dir,
                 watchface_id=wf_id.strip(),
-                include_bindings=False,
+                include_bindings=True,
             )
         except Exception as exc:  # noqa: BLE001
             QMessageBox.critical(self, "Compile ไม่สำเร็จ", str(exc))
@@ -892,7 +892,7 @@ class MainWindow(QMainWindow):
             f"ไฟล์: {result.output_path}\n"
             f"ขนาด: {result.byte_size:,} ไบต์\n"
             f"Image Codec: {codec_label}\n"
-            f"Container Mode: Static Safe (0x02-only, 0x07=0)\n"
+            f"Container Mode: Live Data (0x02 + 0x07 + 0x03)\n"
             f"Watchface ID: {result.watchface_id}\n"
             f"จำนวน Widget: {result.widget_count}\n"
             f"Round-trip Structural Valid: {result.verification.structural_valid}\n"

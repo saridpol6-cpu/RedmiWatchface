@@ -1,6 +1,6 @@
 # สถานะการพัฒนาอย่างเป็นทางการ (DEVELOPMENT STATUS)
 
-ปรับปรุงล่าสุด: 2026-12-19 16:21 (Asia/Bangkok, UTC+7)
+ปรับปรุงล่าสุด: 2026-12-19 16:33 (Asia/Bangkok, UTC+7)
 
 - **Repository:** https://github.com/saridpol6-cpu/RedmiWatchface
 - **Branch:** `main`
@@ -37,7 +37,8 @@
 17. **SiFli SF52x eZip (`43 08 20 00`) Codec Complete (2026-12-19):** ยืนยัน `M2352W1` = ชิป SiFli SF32LB523, ถอดรหัส `CleanFace.face` เป็น PNG จริงได้ 100%, สร้าง `compiler/ezip_codec.py`, เพิ่มเทมเพลต `templates/activity_track_410x502.rwfs`, และผ่านชุดทดสอบ **44/44 tests** (`flash_ready=False` รอทดสอบเปิด `ActivityTrack_Minimal_eZip.bin` / `ActivityTrack_eZip.bin` บนเครื่องจริง)
 18. **Watch Preview Mode (F6) (2026-12-19):** สร้าง `designer/preview_dialog.py` (`WatchPreviewDialog` พร้อมกรอบนาฬิกา, Active/AOD, Live Clock 1s, สไลเดอร์จำลองเซนเซอร์ และปุ่มส่งออก PNG), เชื่อมใน `app/window.py`, เพิ่ม `test_watch_preview_dialog_renders_active_and_aod` (**45/45 tests PASS**) และ Rebuild `RedmiWatchFaceStudio.exe`
 19. **Multi-frame Bound Image Layers (2026-12-19):** เพิ่ม `_select_image_asset_ref` ใน `renderer/engine.py` ให้สลับเฟรมภาพตาม `battery.percent` / `steps.progress` อัตโนมัติ (เช่น ไอคอนแบต 22 เฟรมเปลี่ยนสีตามระดับแบต), เพิ่ม test ใน `tests/test_renderer.py` (**46/46 tests PASS**) และ Rebuild `RedmiWatchFaceStudio.exe`
-20. **Bundled `ezip.exe` + Static Safe (`0x02`-only) GUI Export (2026-12-19):** แก้ไข `compiler/ezip_codec.py`, `scripts/build_exe.py`, `compiler/encoder.py` (`include_bindings=False` / `--static-only`) และ `app/window.py` เพื่อให้ `RedmiWatchFaceStudio.exe` ฝัง `ezip.exe` ใน `_internal/tools/` และส่งออกเฉพาะ `43 08 20 00` + `0x02`-only ที่ `widget_count == count_0x02` (`46/46 tests PASS`, รอทดสอบอัปโหลดบนเครื่องจริง)
+20. **Bundled `ezip.exe` + Static Safe (`0x02`-only) GUI Export (2026-12-19):** แก้ไข `compiler/ezip_codec.py`, `scripts/build_exe.py`, `compiler/encoder.py` (`include_bindings=False` / `--static-only`) และ `app/window.py` — **ทดสอบบน `M2352W1` (`v5.2.154`) จริงแล้วอัปโหลดและแสดงผลสำเร็จเป็นครั้งแรก!**
+21. **Live Data Mode (`0x07` + `0x03` Multi-frame Arrays) (2026-12-19):** อัปเกรด `compiler/container.py` (`placements` + `value_descriptors_raw` ให้ `widget_count == count_0x02 + count_0x07`) และ `compiler/encoder.py` ให้สร้างอาร์เรย์ `0x03` (11-frame digits, 7-frame weekday, multi-frame battery) + `0x07` live descriptors ครบทุกเซนเซอร์, เปิดใช้ใน GUI `app/window.py`, ผ่าน **46/46 tests** และ Rebuild `RedmiWatchFaceStudio.exe` (รอทดสอบการอัปเดตค่าจริงบนนาฬิกา)
 
 ---
 

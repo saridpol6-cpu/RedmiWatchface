@@ -5,7 +5,16 @@
 ---
 
 ## ยังไม่ออกเวอร์ชัน (Unreleased)
-วันที่ปรับปรุง: 2026-12-19 16:21 (Asia/Bangkok, UTC+7)
+วันที่ปรับปรุง: 2026-12-19 16:33 (Asia/Bangkok, UTC+7)
+
+### Milestone สำคัญ — เปิดติดบน Redmi Watch 5 Lite จริง + เพิ่ม Live Data Mode (`0x07` + `0x03`) (2026-12-19 16:33 Asia/Bangkok, UTC+7)
+- **ยืนยันบนฮาร์ดแวร์จริง (`M2352W1`, `v5.2.154`):** ไฟล์ `.bin` ที่ Compile จาก `RedmiWatchFaceStudio.exe` (SiFli SF52x eZip `43 08 20 00` + Slot ID `167210065`) **อัปโหลดผ่าน Gadgetbridge และแสดงผลบนหน้าจอนาฬิกาได้สำเร็จเป็นครั้งแรก** (โหมด Static `0x02`-only ภาพขึ้นครบ แต่ค่ายังไม่เดินตามเวลาจริง)
+- **อัปเกรด `compiler/container.py` และ `compiler/encoder.py` เป็น Live Data Mode ตรงโครงสร้าง `CleanFace.face`:**
+  - `build_xiaomi_container` รองรับ `placements` (รวมทั้ง `0x02` และ `0x07` ทำให้ `widget_count == count_0x02 + count_0x07`) และ `value_descriptors_raw` (รองรับทั้ง 20B numeric และ variable-length image switch)
+  - สร้าง `_encode_image_array_0x03` (`sig=0x28`, แคชอาร์เรย์ตัวเลข 11 เฟรม `0..9,-`, 7 เฟรมวันในสัปดาห์ `Sun..Sat`, และอาร์เรย์ภาพหลายเฟรมเช่นแบต 22 เฟรม)
+  - ผูกข้อมูลจริงครบทุกชนิด: ชั่วโมง (`0x14011108`), นาที (`0x14011110`), วินาที (`0x14011118`), วัน (`0x10011218`), เดือน (`0x11011210`), วันในสัปดาห์ (`0x20001220`), แบตเตอรี่ % (`0x10014108`), แบตหลายเฟรม (`0x20004108`), ก้าว (`0x10012108`), แคลอรี่ (`0x10012308`), ชีพจร (`0x10012208`)
+  - เปลี่ยน GUI ใน `app/window.py` ให้ส่งออกแบบ **Live Data (`0x02 + 0x07 + 0x03`)** เป็นค่าเริ่มต้น (คง `flash_ready=False` จนกว่าจะยืนยันค่าเวลาและเซนเซอร์อัปเดตจริงบนนาฬิกา)
+- อัปเดต `tests/test_compiler_phase3.py` (ผ่าน **46/46 tests** + `ruff check .`) และ Rebuild `RedmiWatchFaceStudio.exe`
 
 ### แก้ไขสำคัญ — ฝัง `ezip.exe` ใน `.exe` และโหมดส่งออก Static Safe (`0x02`-only) (2026-12-19 16:21 Asia/Bangkok, UTC+7)
 - **สาเหตุที่ไฟล์ที่ส่งออกจาก `RedmiWatchFaceStudio.exe` (`CleanFaceKms_Editable2.bin`) อัปโหลดค้างบนเครื่องจริง:**
