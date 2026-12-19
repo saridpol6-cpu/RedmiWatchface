@@ -2,10 +2,13 @@
 
 from pathlib import Path
 
+import pytest
 from PIL import Image
 
 from compiler import (
     COMPRESSED_IMAGE_MAGIC,
+    EZIP_IMAGE_MAGIC_FLAGS,
+    EZIP_SF52_MAGIC,
     PREVIEW_HEIGHT,
     PREVIEW_WIDTH,
     SIGN_BGRA,
@@ -16,12 +19,15 @@ from compiler import (
     decode_image_block,
     decode_rle_v1,
     decode_rle_v2,
+    decode_xiaomi_ezip_block,
     encode_image_block,
     encode_preview_block,
     encode_rle_v1,
     encode_rle_v2,
+    encode_xiaomi_ezip_block,
     inspect_binary_bytes,
     inspect_binary_file,
+    is_ezip_available,
     parse_xiaomi_container,
     verify_binary_report,
 )
@@ -151,3 +157,30 @@ def test_verifier_catches_truncated_xiaomi_preview() -> None:
     verification = verify_binary_report(report)
     assert verification.structural_valid is False
     assert any("does not match file size" in err for err in verification.errors)
+
+
+def test_sifli_ezip_4308_round_trip_when_available() -> None:
+    if not is_ezip_available():
+        pytest.skip("Local SiFli ezip.exe not installed in CI environment")
+
+    # Use 20 distinct colors so SiFli SF52x selects 8-bit indexed palette (`43 08 20 00`)
+    img = Image.new("RGBA", (32, 32), (0, 0, 0, 255))
+    for i in range(20):
+        img.putpixel((i, 0), (i * 12, 115, 255 - i * 10, 255))
+    for x in range(8, 24):
+        for y in range(8, 24):
+            img.putpixel((x, y), (249, 115, 22, 255))
+
+    block = encode_xiaomi_ezip_block(img)
+    assert int.from_bytes(block[:4], "little") == EZIP_IMAGE_MAGIC_FLAGS
+    assert block[24:28] == EZIP_SF52_MAGIC
+
+    decoded, consumed = decode_xiaomi_ezip_block(block)
+    assert consumed == len(block)
+    assert decoded.size == (32, 32)
+    assert decoded.tobytes() == img.tobytes()
+
+    # Also verify automatic dispatch through decode_image_block
+    decoded_auto, consumed_auto = decode_image_block(block)
+    assert consumed_auto == len(block)
+    assert decoded_auto.tobytes() == img.tobytes()

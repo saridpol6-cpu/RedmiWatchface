@@ -12,12 +12,21 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import struct
 import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-from compiler.compression import encode_image_block, encode_preview_block
+from PIL import Image
+
+from compiler.compression import (
+    PREVIEW_HEIGHT,
+    PREVIEW_WIDTH,
+    encode_image_block,
+    encode_preview_block,
+)
 from compiler.container import build_xiaomi_container
+from compiler.ezip_codec import encode_xiaomi_ezip_block, is_ezip_available
 from compiler.parser import inspect_binary_bytes
 from compiler.verifier import BinaryVerificationResult, verify_binary_report
 from device.redmi_watch_5_lite import DeviceProfile, get_default_device_profile
@@ -70,13 +79,29 @@ def compile_project_bytes(
     base_dir: Path | None = None,
     sim_data: SimulatedData | None = None,
     watchface_id: str | None = None,
+    codec: str = "auto",
 ) -> tuple[bytes, str, str, int, BinaryVerificationResult]:
-    """Compile a WatchFaceProject into raw `5A A5 34 12` container bytes + verification."""
+    """Compile a WatchFaceProject into raw `5A A5 34 12` container bytes + verification.
+
+    `codec`:
+    - `"auto"`: use SiFli SF52x eZip (`43 08 20 00`) when `ezip.exe` is available locally,
+      otherwise fall back to pure-Python RLE v1/v2 (`e0 21 a5 5a`).
+    - `"ezip"`: require SiFli SF52x eZip (`43 08 20 00`).
+    - `"rle"`: force pure-Python RLE v1/v2 (`e0 21 a5 5a`).
+    """
     target_profile = profile or get_default_device_profile()
     data = sim_data or SimulatedData()
+    use_ezip = codec == "ezip" or (codec == "auto" and is_ezip_available())
 
     active_render = render_project(project, data, mode="active", base_dir=base_dir)
-    preview_block = encode_preview_block(active_render)
+    if use_ezip:
+        preview_img = active_render.convert("RGBA").resize(
+            (PREVIEW_WIDTH, PREVIEW_HEIGHT),
+            Image.Resampling.LANCZOS,
+        )
+        preview_block = encode_xiaomi_ezip_block(preview_img)
+    else:
+        preview_block = encode_preview_block(active_render)
 
     ctx = RenderContext(
         data=data,
@@ -92,7 +117,9 @@ def compile_project_bytes(
         if not layer.visible:
             continue
         tile = render_layer_tile(layer, ctx)
-        frame_bytes = encode_image_block(tile, compress=True)
+        frame_bytes = (
+            encode_xiaomi_ezip_block(tile) if use_ezip else encode_image_block(tile, compress=True)
+        )
         elem_id = 0x02000000 + idx
         widgets.append((elem_id, max(0, layer.x), max(0, layer.y), frame_bytes))
         binding_code = LAYER_BINDING_CODES.get(layer.type)
@@ -100,7 +127,23 @@ def compile_project_bytes(
             val_id = 0x07000000 + len(value_bindings)
             arr_id = 0x03000000 + len(image_arrays)
             value_bindings.append((val_id, binding_code, arr_id))
-            image_arrays.append((arr_id, frame_bytes))
+            if use_ezip:
+                # 1-frame Xiaomi 0x03 Image Array Header matching CleanFace.face
+                inner = frame_bytes[12:]
+                arr_hdr = struct.pack(
+                    "<BBBBHHII",
+                    0x28,
+                    1,
+                    12,
+                    0,
+                    tile.width,
+                    tile.height,
+                    len(inner),
+                    len(inner),
+                )
+                image_arrays.append((arr_id, arr_hdr + inner))
+            else:
+                image_arrays.append((arr_id, frame_bytes))
 
     wf_id = watchface_id if watchface_id is not None else DEFAULT_WATCHFACE_ID
     wf_name = project.metadata.name or "RedmiWatchFace"
@@ -134,6 +177,7 @@ def compile_project_to_bin(
     profile: DeviceProfile | None = None,
     base_dir: Path | None = None,
     watchface_id: str | None = None,
+    codec: str = "auto",
 ) -> CompileResult:
     """Compile a WatchFaceProject, verify round-trip structure, and write `.bin`/`.face`."""
     raw, wf_id, wf_name, widget_count, verification = compile_project_bytes(
@@ -141,6 +185,7 @@ def compile_project_to_bin(
         profile=profile,
         base_dir=base_dir,
         watchface_id=watchface_id,
+        codec=codec,
     )
     target = Path(output_path)
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -167,6 +212,12 @@ def _main(argv: list[str] | None = None) -> int:
         default=DEFAULT_WATCHFACE_ID,
         help=f"Watchface slot ID (default: {DEFAULT_WATCHFACE_ID})",
     )
+    parser.add_argument(
+        "--codec",
+        choices=("auto", "ezip", "rle"),
+        default="auto",
+        help="Image codec: auto (prefer SiFli eZip 43 08 20 00), ezip, or rle",
+    )
     args = parser.parse_args(argv)
 
     project = load_project(args.project_path)
@@ -175,6 +226,7 @@ def _main(argv: list[str] | None = None) -> int:
         args.output_path,
         base_dir=args.project_path.parent,
         watchface_id=args.watchface_id,
+        codec=args.codec,
     )
     payload = asdict(result)
     payload["output_path"] = str(result.output_path)

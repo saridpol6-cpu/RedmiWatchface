@@ -25,7 +25,22 @@ from compiler.container import (
     build_xiaomi_container,
     parse_xiaomi_container,
 )
-from compiler.encoder import CompileResult, compile_project_bytes, compile_project_to_bin
+from compiler.encoder import (
+    DEFAULT_WATCHFACE_ID,
+    RECOMMENDED_MAX_BIN_BYTES,
+    CompileResult,
+    compile_project_bytes,
+    compile_project_to_bin,
+)
+from compiler.ezip_codec import (
+    EZIP_IMAGE_MAGIC_FLAGS,
+    EZIP_SF52_MAGIC,
+    decode_xiaomi_ezip_block,
+    encode_sifli_ezip_payload,
+    encode_xiaomi_ezip_block,
+    find_ezip_binary,
+    is_ezip_available,
+)
 from compiler.parser import (
     RWFS_RESEARCH_MAGIC,
     XIAOMI_RTOS_CANDIDATE_MAGIC,
@@ -43,8 +58,12 @@ __all__ = [
     "BinaryVerificationResult",
     "COMPRESSED_IMAGE_MAGIC",
     "CompileResult",
+    "DEFAULT_WATCHFACE_ID",
+    "EZIP_IMAGE_MAGIC_FLAGS",
+    "EZIP_SF52_MAGIC",
     "PREVIEW_HEIGHT",
     "PREVIEW_WIDTH",
+    "RECOMMENDED_MAX_BIN_BYTES",
     "RWFS_RESEARCH_MAGIC",
     "ResearchContainerHeader",
     "ResourceEntry",
@@ -65,12 +84,17 @@ __all__ = [
     "decode_image_block",
     "decode_rle_v1",
     "decode_rle_v2",
+    "decode_xiaomi_ezip_block",
     "encode_image_block",
     "encode_preview_block",
     "encode_rle_v1",
     "encode_rle_v2",
+    "encode_sifli_ezip_payload",
+    "encode_xiaomi_ezip_block",
+    "find_ezip_binary",
     "inspect_binary_bytes",
     "inspect_binary_file",
+    "is_ezip_available",
     "parse_xiaomi_container",
     "verify_binary_report",
 ]

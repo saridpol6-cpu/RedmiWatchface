@@ -216,6 +216,10 @@ def decode_image_block(buffer: bytes, offset: int = 0) -> tuple[Image.Image, int
     )
     if width == 0 or height == 0:
         raise ValueError(f"Invalid image dimensions {width}x{height}.")
+    if sign == 0x28 and _comp_flag == 0x0C:
+        from compiler.ezip_codec import decode_xiaomi_ezip_block
+
+        return decode_xiaomi_ezip_block(buffer, offset)
     payload_start = offset + IMAGE_HEADER_SIZE
     payload_end = payload_start + payload_len
     if payload_end > len(buffer):

@@ -5,7 +5,13 @@
 ---
 
 ## ยังไม่ออกเวอร์ชัน (Unreleased)
-วันที่ปรับปรุง: 2026-12-19 14:29 (Asia/Bangkok, UTC+7)
+วันที่ปรับปรุง: 2026-12-19 15:25 (Asia/Bangkok, UTC+7)
+
+### ปิดงาน Codec `43 08 20 00` (SiFli SF32LB523 eZip — 2026-12-19 15:25 Asia/Bangkok, UTC+7)
+- ยืนยันว่า **Redmi Watch 5 Lite (`M2352W1`)** ใช้ชิป **SiFli SF32LB523** และสตรีม `43 08 20 00` ใน `CleanFace.face` คือ **SiFli SF52x eZip** ทางการ (`OpenSiFli/SiFli-SDK`, Apache-2.0) — ถอดรหัส Preview ของ `CleanFace.face` ออกมาเป็น PNG จริงได้ 100% และเข้ารหัสกลับได้หัว `43 08 20 00` + พาเลตตรงไบต์ต่อไบต์
+- สร้างโมดูล `compiler/ezip_codec.py` (`encode_sifli_ezip_payload`, `encode_xiaomi_ezip_block`, `decode_xiaomi_ezip_block`, `find_ezip_binary`, `is_ezip_available`) และเชื่อมเข้ากับ `compiler/encoder.py` (`--codec auto|ezip|rle`) + `compiler/compression.py` (`decode_image_block` รองรับ `0x00000C28` อัตโนมัติ)
+- เพิ่มเทมเพลต `templates/activity_track_410x502.rwfs` (15 เลเยอร์ + AOD 1.72%) และเพิ่มชุดทดสอบ `test_sifli_ezip_4308_round_trip_when_available` + `test_activity_track_template_loads_and_validates_cleanly` รวมเป็น **44 tests PASS**
+- สร้างไฟล์ทดสอบ `device_dumps/ActivityTrack_Minimal_eZip.bin` (`29,192` B) และ `device_dumps/ActivityTrack_eZip.bin` (`32,392` B) พร้อม `watchface_id="167210065"` (คง `flash_ready=False` จนกว่าจะทดสอบเปิดติดบนเครื่องจริง)
 
 ### อัปเดต Compiler & Desktop App (`167210065` Slot ID + Size Guard — 2026-12-19 14:29 Asia/Bangkok, UTC+7)
 - ตั้งค่า `DEFAULT_WATCHFACE_ID = "167210065"` (Slot ID ที่ยืนยันแล้วว่าผ่านบน `M2352W1` / `v5.2.154`) และ `RECOMMENDED_MAX_BIN_BYTES = 250 * 1024` ใน `compiler/encoder.py` พร้อม flag `--watchface-id` ใน CLI

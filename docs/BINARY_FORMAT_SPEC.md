@@ -1,6 +1,6 @@
 # ข้อกำหนดโครงสร้างไฟล์ Binary (BINARY FORMAT SPECIFICATION)
 
-ปรับปรุงล่าสุด: 2026-12-19 13:55 (Asia/Bangkok, UTC+7)
+ปรับปรุงล่าสุด: 2026-12-19 15:25 (Asia/Bangkok, UTC+7)
 
 > **สถานะปัจจุบัน:** โครงสร้าง Container (`5A A5 34 12` Header, Screen Header, Widget Table, Element Tables, Image Array Header และ Preview Block) **ได้รับการยืนยันจากไฟล์อ้างอิงจริงของ Redmi Watch 5 Lite (`CleanFace.face` และ `CleanFaceKms.face`) แล้ว**
 >
@@ -51,7 +51,9 @@
 - **หลักฐานจากเฟรมสีเดียว (`pal=1`, pure `0x00`) ใน `CleanFaceKms.face`:**
   - `0xf37c` (`36×73 = 2,628` zeros): `tail = 26B`, มีบล็อกซ้ำขนาด `136 bits (17B)` จำนวน **1 บล็อก** + remainder
   - `0xa01c` (`54×132 = 7,128` zeros): `tail = 66B`, มีบล็อกซ้ำขนาด `136 bits (17B)` จำนวน **3 บล็อก** + remainder
-  - บล็อก `136 bits` (`7e f4 fc e8 f9 d1 f3 a3 e7 47 cf 8f 9e 1f 3d 3f 7a`) แทนศูนย์ประมาณ `2,048` พิกเซล (รหัสซ้ำช่วง `15` บิต MSB-first) — ยังต้องถอดโครงสร้างตาราง `102B` prefix และทดสอบ pixel-exact round-trip
+  - **ยืนยันตัวตนของ `43 08 20 00` แล้ว (2026-12-19):** **Redmi Watch 5 Lite (`M2352W1`)** ใช้ชิป **SiFli SF32LB523** — สตรีม `43 08 20 00` คือฟอร์แมต **SiFli SF52x eZip** ทางการ (`OpenSiFli/SiFli-SDK` `tools/png2ezip/ezip.exe`, Apache-2.0)
+  - ทดสอบถอดรหัส `CleanFace.face` preview (`0x21b94 + 20`) ด้วย `ezip.exe -spt 1 -dpt 0 -dec_off_no_header 0` ได้ภาพ PNG หน้าปัด `CleanFace` (`244×298`) ครบทุกพิกเซล
+  - ทดสอบเข้ารหัสกลับด้วย `ezip.exe -rgb888 -binfile 2 -chip sf52x` ได้หัว `43 08 20 00` + พาเลตสี BGRA ตรงไบต์ต่อไบต์ 100% และพัฒนาโมดูล [compiler/ezip_codec.py](../compiler/ezip_codec.py) พร้อม Round-trip test ผ่านแล้ว (คง `flash_ready=False` จนกว่าจะทดสอบเปิดติดจริงบนเครื่อง)
 
 ### 1.3 Widget Layout Table (เริ่มต้นที่ `0x0100`, รายการละ 16 ไบต์)
 
