@@ -1,6 +1,6 @@
 # สถานะการพัฒนาอย่างเป็นทางการ (DEVELOPMENT STATUS)
 
-ปรับปรุงล่าสุด: 2026-12-19 11:25 (Asia/Bangkok, UTC+7)
+ปรับปรุงล่าสุด: 2026-12-19 12:07 (Asia/Bangkok, UTC+7)
 
 - **Repository:** https://github.com/saridpol6-cpu/RedmiWatchface
 - **Branch:** `main`
@@ -46,7 +46,8 @@
 
 ## 3. ปัญหาและข้อจำกัดที่ยังค้าง (Blockers & Open Items)
 
-1. **Pixel Bitstream Codec (`0x43 0x08 0x20 0x00`):** สตรีมบีบอัดที่ขึ้นต้นด้วย `bd f7 00 8c` (102-byte fixed prefix + MSB-first variable-bit codes) ยังถอดรหัสไม่ครบ 100% จึงยังตั้ง `flash_ready=False`
+1. **Hardware Test FAILED (`Bento Health 410x502.bin` บน `M2352W1` / `v5.2.154` — 2026-12-19):** Gadgetbridge ส่งไฟล์ได้จริง แต่นาฬิการีบูทและไม่แสดงหน้าปัด พบสาเหตุหลักใน `compiler/container.py` (`screen_count=2` แต่เขียน 1 screen, ขาดตาราง `0x03` ที่ `0x07` อ้างถึง, `0xBC`/`0xC4` ซ้ำกัน และหัวเฟรมภาพต่างจาก `0x43 0x08 0x20 0x00`) — คง `flash_ready=False`
+2. **Pixel Bitstream Codec (`0x43 0x08 0x20 0x00`):** สตรีมบีบอัดที่ขึ้นต้นด้วย `bd f7 00 8c` (102-byte fixed prefix + MSB-first variable-bit codes) ยังถอดรหัสไม่ครบ 100% จึงยังตั้ง `flash_ready=False`
 2. **รอข้อมูลตัวเรือนจริง & การทดสอบบน Redmi Watch 5 Lite:** กรอก Model Number / Firmware Version ใน `docs/DEVICE_PROFILE_TEMPLATE.md`
 3. **Bluetooth Transfer Protocol (Phase 4):** ล็อกอยู่ใน Research Mode
 4. **ใบอนุญาต (`LICENSE`):** รอเจ้าของโครงการเลือกใบอนุญาต

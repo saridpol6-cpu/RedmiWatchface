@@ -5,7 +5,15 @@
 ---
 
 ## ยังไม่ออกเวอร์ชัน (Unreleased)
-วันที่ปรับปรุง: 2026-12-19 11:25 (Asia/Bangkok, UTC+7)
+วันที่ปรับปรุง: 2026-12-19 12:07 (Asia/Bangkok, UTC+7)
+
+### ผลทดสอบบนฮาร์ดแวร์จริง (Hardware Test Finding — 2026-12-19 12:07 Asia/Bangkok, UTC+7)
+- **Xiaomi Redmi Watch 5 Lite (`M2352W1`, `v5.2.154`):** เชื่อมต่อผ่าน Gadgetbridge และส่ง `Bento Health 410x502.bin` (`80,092` ไบต์) สำเร็จ แต่ **นาฬิการีบูทและหน้าปัดไม่ปรากฏ** (คง `flash_ready=False`)
+- ตรวจสอบ `compiler/container.py` พบสาเหตุโครงสร้างที่ต้องแก้ไขเทียบกับไฟล์ `.face` ที่เปิดติดจริง:
+  1. `screen_count=2` แต่ `build_xiaomi_container` เขียนข้อมูลเพียง 1 screen
+  2. `0x07` `value_descriptors` อ้างถึง `image_array_id` (`0x030000xx`) ที่ยังไม่มีตาราง `0x03` จริง
+  3. `0xBC` (`digit_table`) และ `0xC4` (`image_elem_table`) ชี้ตารางซ้ำกัน
+  4. รูปแบบหัวเฟรมภาพภายในต้องเทียบกับ `0x43 0x08 0x20 0x00` บน `CleanFace.face` ของรุ่นนี้โดยตรง
 
 ### เพิ่มใหม่ — Phase 5: Windows Executable Packaging (`PyInstaller`) & Integration Verification (2026-12-19 11:25 Asia/Bangkok, UTC+7)
 - เพิ่ม optional dependency `packaging = ["pyinstaller>=6.6.0"]` ใน `pyproject.toml`

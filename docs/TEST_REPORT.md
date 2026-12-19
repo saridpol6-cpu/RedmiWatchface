@@ -1,6 +1,6 @@
 # รายงานผลการทดสอบ (TEST REPORT) — REDMI WATCH FACE STUDIO
 
-ปรับปรุงล่าสุด: 2026-12-19 11:25 (Asia/Bangkok, UTC+7)
+ปรับปรุงล่าสุด: 2026-12-19 12:07 (Asia/Bangkok, UTC+7)
 
 - **Repository:** https://github.com/saridpol6-cpu/RedmiWatchface
 - **Branch:** `main`
@@ -47,7 +47,7 @@
 | รายการ | สถานะ | เหตุผล |
 | :--- | :---: | :--- |
 | อ่าน Model/Firmware จริงผ่าน BLE GATT และกรอก `docs/DEVICE_PROFILE_TEMPLATE.md` | **NOT RUN** | ต้องยืนยันตัวเรือน Redmi Watch 5 Lite ของเจ้าของโครงการก่อนเชื่อมต่อ |
-| ทดสอบแสดงผล/ติดตั้งไฟล์ `.bin` จาก Phase 3 Compiler บนฮาร์ดแวร์จริง | **NOT RUN** | คงสถานะ `flash_ready=False` จนกว่าจะผ่านการทดสอบบนเครื่องจริง |
+| ทดสอบแสดงผล/ติดตั้งไฟล์ `.bin` จาก Phase 3 Compiler บนฮาร์ดแวร์จริง | **FAILED** | ส่ง `Bento Health 410x502.bin` (`80,092` B) ผ่าน Gadgetbridge เข้า **Redmi Watch 5 Lite (`M2352W1`, `v5.2.154`)** สำเร็จ แต่ **นาฬิการีบูทและหน้าปัดไม่ขึ้น** (คง `flash_ready=False`) — พบสาเหตุโครงสร้างใน `compiler/container.py`: `screen_count=2` ทั้งที่มี 1 screen, ตาราง `0x07` อ้าง `0x030000xx` ที่ไม่มีตาราง `0x03`, `0xBC`/`0xC4` ชี้ซ้ำกัน และหัวเฟรมภาพต่างจาก `0x43 0x08 0x20 0x00` ของ `CleanFace.face` |
 | ถอดรหัสสตรีมพิกเซล `0x43 0x08` (`bd f7 00 8c ...`) แบบ Byte-for-byte กับไฟล์ตัวอย่างในเครื่อง | **NOT RUN** | โฟลเดอร์ `device_dumps/` ไม่ถูก Commit ขึ้น GitHub จึงไม่มีไฟล์อ้างอิงบนเครื่องนี้ |
 | Xiaomi Protobuf BLE Pairing / Transfer Protocol | **NOT RUN** | ล็อกอยู่ใน Research Mode เพื่อความปลอดภัย |
 | Windows Executable Packaging (`PyInstaller`) | **PASSED** | Build สำเร็จด้วย `scripts/build_exe.py` (`114.91 MB` onedir bundle) |

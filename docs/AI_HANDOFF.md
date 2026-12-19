@@ -1,6 +1,6 @@
 # บันทึกส่งต่องานระหว่างโมเดล AI (AI HANDOFF)
 
-- **วันที่และเวลาจริง:** 2026-12-19 11:25 (Asia/Bangkok, UTC+7)
+- **วันที่และเวลาจริง:** 2026-12-19 12:07 (Asia/Bangkok, UTC+7)
 - **โมเดลที่ใช้ใน Session นี้:** Gemini Helium (Medium)
 - **Repository:** https://github.com/saridpol6-cpu/RedmiWatchface
 - **Branch:** `main`
@@ -43,7 +43,7 @@
 ## 5. งานถัดไปที่มีลำดับความสำคัญ
 
 1. **ยืนยันอุปกรณ์จริง (Physical-device verification):**
-   - เมื่อผู้ใช้ยืนยันว่าเปิด Redmi Watch 5 Lite ไว้ใกล้เครื่องพัฒนา ให้ใช้เมนู **Install → เชื่อมต่อ / ตรวจสอบนาฬิกา BLE (Research Mode — Read-only)…** หรือ `inspect_ble_device_gatt_sync` อ่าน Model Number / Firmware Revision และกรอก `docs/DEVICE_PROFILE_TEMPLATE.md`
+   - **อัปเดต 2026-12-19 12:07:** ทดสอบส่ง `Bento Health 410x502.bin` (`80,092` B) ผ่าน Gadgetbridge เข้า **Redmi Watch 5 Lite (`M2352W1`, `v5.2.154`)** แล้ว — **FAILED (นาฬิการีบูทและหน้าปัดไม่ขึ้น, คง `flash_ready=False`)** ต้องแก้ `compiler/container.py` (`screen_count=2` แต่เขียน 1 screen, ขาดตาราง `0x03`, `0xBC`/`0xC4` ซ้ำกัน และหัวเฟรมภาพ `0x43 0x08 0x20 0x00`) เทียบกับ `.face` อ้างอิงจริงก่อนทดสอบซ้ำ
 2. **Phase 3 / Phase 4 Hardware Testing:**
    - นำไฟล์ `.face` อ้างอิง (ถ้ามีใน `device_dumps/`) มาตรวจสตรีม `0x43 0x08` ต่อ และทดสอบไฟล์ `.bin` จาก Compiler บนเครื่องจริง
    - วิจัย Xiaomi Protobuf BLE ที่ปลอดภัยและได้รับอนุญาต
